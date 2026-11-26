@@ -19,7 +19,6 @@ const problemRoutes = require("./routes/problemRoutes");
 const { errorHandler, notFound } = require("./middleware/errorMiddleware");
 const { createHttpError } = require("./utils/httpError");
 
-dotenv.config();
 
 const app = express();
 app.disable("x-powered-by");
