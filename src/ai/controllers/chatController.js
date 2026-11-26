@@ -81,11 +81,9 @@ function validateBody(req, res) {
     return null;
   }
 
-  if (!process.env.GROQ_API_KEY) {
-    return res.status(503).json({
-      error:
-        "AI assistant is not configured. Add GROQ_API_KEY to the backend Vercel project (Production), then redeploy.",
-    });
+  if (message.length > MAX_MESSAGE_CHARS) {
+    res.status(400).json({ error: `"message" is too long (max ${MAX_MESSAGE_CHARS} characters).` });
+    return null;
   }
 
   const groqClient = getGroqClient();
