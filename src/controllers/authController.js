@@ -180,7 +180,7 @@ async function loginUser(req, res, next) {
       throw createHttpError(401, "Invalid email or password.");
     }
 
-    const token = generateToken(user._id.toString());
+    const token = generateToken(user._id.toString(), user.sessionVersion);
     setAuthCookie(res, token);
 
     res.status(200).json({
