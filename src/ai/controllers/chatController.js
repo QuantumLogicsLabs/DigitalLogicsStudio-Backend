@@ -53,6 +53,12 @@ function buildRetrievalQuery(message, history) {
   const wordCount = message.split(/\s+/).filter(Boolean).length;
   if (wordCount > FOLLOW_UP_MAX_WORDS) return message;
 
+  const previousQuestion = [...history].reverse().find((m) => m.role === "user");
+  if (!previousQuestion) return message;
+  return `${previousQuestion.content.slice(0, FOLLOW_UP_CONTEXT_CHARS)}\n${message}`;
+}
+
+function withBookContext(systemPrompt, bookContext) {
   if (!bookContext) return systemPrompt;
 
   return `${systemPrompt}
