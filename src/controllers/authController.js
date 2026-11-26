@@ -136,6 +136,7 @@ async function registerUser(req, res, next) {
 
     validateNewPassword(password);
 
+    const existingUser = await User.exists({ email: normalizedEmail });
     if (existingUser) {
       throw createHttpError(409, "An account with this email already exists.");
     }
