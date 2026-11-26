@@ -173,6 +173,29 @@ function refreshTopicCompletion(entry) {
         : "not_started";
 }
 
+/**
+ * Updates the legacy User.solvedProblems list atomically (it used to be a
+ * read-modify-save of the whole user document) and mirrors the result onto
+ * req.user without marking it dirty. Returns whether anything changed.
+ */
+async function updateSolvedList(req, operation, problemId) {
+  const before = await User.findOneAndUpdate(
+    { _id: req.user._id },
+    { [operation]: { solvedProblems: problemId } },
+    { new: false, projection: { solvedProblems: 1 } },
+  ).lean();
+  const previous = before?.solvedProblems || [];
+  const had = previous.includes(problemId);
+
+  let next = previous;
+  if (operation === "$addToSet" && !had) next = [...previous, problemId];
+  if (operation === "$pull" && had) next = previous.filter((id) => id !== problemId);
+
+  req.user.solvedProblems = next;
+  req.user.unmarkModified("solvedProblems");
+  return next !== previous;
+}
+
 // ─── Problem progress ─────────────────────────────────────────────────────────
 
 /**
