@@ -39,7 +39,7 @@ async function seed() {
     const result = await Problem.findOneAndUpdate(
       { id: problem.id },
       { $set: problem },
-      { upsert: true, new: false, setDefaultsOnInsert: true },
+      { upsert: true, new: false, runValidators: true, setDefaultsOnInsert: true },
     );
     if (result === null) {
       created += 1;
