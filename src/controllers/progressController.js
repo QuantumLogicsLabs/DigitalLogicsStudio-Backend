@@ -125,11 +125,12 @@ function readProgressPayload(body = {}) {
   const { title, tags, topicId, totalSubtopics, subject } = body || {};
 
   return {
-    title,
-    tags,
-    topicId,
-    totalSubtopics,
-    subject: normalizedSubject,
+    title: readOptionalString(title, "title", MAX_TITLE_LENGTH),
+    tags: readTags(tags),
+    topicId: topicId === undefined || topicId === null ? null : readId(topicId, "topicId"),
+    totalSubtopics: readTotalSubtopics(totalSubtopics),
+    // Accept "dld" or "coal"; default to "dld" for any unknown value
+    subject: subject === "coal" ? "coal" : "dld",
   };
 }
 
