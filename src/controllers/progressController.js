@@ -67,6 +67,8 @@ function sanitizeUser(user) {
   };
 }
 
+// ─── Input validation ─────────────────────────────────────────────────────────
+
 function parsePositiveProblemId(problemId) {
   const parsedId = Number(problemId);
 
