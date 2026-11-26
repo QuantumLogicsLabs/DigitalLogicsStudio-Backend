@@ -78,6 +78,29 @@ function normalizeEmail(email) {
   return email.trim().toLowerCase();
 }
 
+function validateNewPassword(password, label = "Password") {
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    throw createHttpError(400, `${label} must be at least ${MIN_PASSWORD_LENGTH} characters long.`);
+  }
+  if (password.length > MAX_PASSWORD_LENGTH) {
+    throw createHttpError(400, `${label} must be at most ${MAX_PASSWORD_LENGTH} characters long.`);
+  }
+}
+
+function hashesMatch(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  return crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
+}
+
+// Compared against when the email has no account, so a failed login takes as
+// long either way and response time doesn't reveal which emails are registered.
+let dummyPasswordHash = null;
+async function compareWithDummy(password) {
+  if (!dummyPasswordHash) dummyPasswordHash = await bcrypt.hash("not-a-real-password", 10);
+  await bcrypt.compare(password, dummyPasswordHash);
+  return false;
+}
+
 function mapDuplicateKeyError(error) {
   if (error?.code !== 11000) return null;
 
@@ -96,7 +119,10 @@ async function registerUser(req, res, next) {
   try {
     assertAuthConfig();
 
-    const { name, email, password } = req.body;
+    const { name, email, password } = req.body || {};
+    requireString(name, "Name, email, and password are required.");
+    requireString(email, "Name, email, and password are required.");
+    requireString(password, "Name, email, and password are required.");
 
     if (!name || !email || !password) {
       throw createHttpError(400, "Name, email, and password are required.");
