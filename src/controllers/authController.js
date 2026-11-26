@@ -225,7 +225,7 @@ async function forgotPassword(req, res, next) {
     }
 
     const normalizedEmail = normalizeEmail(email);
-    const user = await User.findOne({ email: normalizedEmail });
+    const user = await User.findOne({ email: normalizedEmail }).select("name email").lean();
 
     if (!user) {
       return res.status(200).json({ success: true, message: GENERIC_OTP_MESSAGE });
