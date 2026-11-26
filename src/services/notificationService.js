@@ -107,7 +107,7 @@ async function runInactivityCheck() {
   let sent = 0;
 
   for (const user of candidates) {
-    const progress = await UserProgress.findOne({ userId: user._id });
+    const progress = progressByUser.get(String(user._id));
 
     const lastActivityMs = (progress?.problemProgress || []).reduce((latest, p) => {
       const t = p.lastAttemptAt ? new Date(p.lastAttemptAt).getTime() : 0;
