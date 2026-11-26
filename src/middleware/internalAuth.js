@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const { createHttpError } = require("../utils/httpError");
 
 /**
