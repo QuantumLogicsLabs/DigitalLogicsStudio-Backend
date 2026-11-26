@@ -134,12 +134,7 @@ async function registerUser(req, res, next) {
       throw createHttpError(400, "Please provide a valid email address.");
     }
 
-    if (password.length < 8) {
-      throw createHttpError(400, "Password must be at least 8 characters long.");
-    }
-
-    const normalizedEmail = normalizeEmail(email);
-    const existingUser = await User.findOne({ email: normalizedEmail });
+    validateNewPassword(password);
 
     if (existingUser) {
       throw createHttpError(409, "An account with this email already exists.");
