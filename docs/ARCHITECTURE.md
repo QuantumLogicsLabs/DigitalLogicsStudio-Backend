@@ -125,11 +125,15 @@ per-user. In local development, `startLocalScheduler()` polls instead.
 - `role`-based authorization (`requireRole`) exists and is enforced on the Problems
   write routes, but there is no route or admin UI to actually assign a non-default
   role — see `RBAC_FLOW.md`. Promotion currently requires a manual DB edit.
-- The Problems catalog and its CRUD API are implemented but **not yet called by the
-  frontend** — see `RBAC_FLOW.md` and `SETUP_GUIDE.md`.
-- `authController.changePassword` and `authController.deleteAccount` are implemented
-  but not mounted to any route.
-- Add request rate limiting for auth endpoints (password-reset OTP routes have
-  dedicated rate limiters; register/login do not).
-- Add automated tests for auth, progress idempotency, RBAC, and CORS behavior.
+- The Problems catalog and its CRUD API are implemented and mounted at `/api/problems`,
+  but **not yet called by the frontend** (`USE_BACKEND` is off in
+  `useProblemsCatalog.js`) — see `RBAC_FLOW.md` and `SETUP_GUIDE.md`.
+- ~~`changePassword` / `deleteAccount` not mounted.~~ **Resolved.**
+- ~~Rate limiting for register/login.~~ **Resolved** (`src/routes/authRoutes.js`).
+- ~~Automated tests for auth, progress, RBAC and CORS.~~ **Resolved** — `npm test`.
+- The AI routes (`src/ai/middleware/aiAuth.js`) verify the JWT without a database
+  lookup, so they don't see `sessionVersion`: a token revoked by a password change can
+  still call the AI endpoints until it expires.
+- Avatars are stored as data URLs on the `User` document (up to ~7MB). Board comment
+  lists omit large ones; resizing on upload (or object storage) would remove the cap.
 - Add structured logs and request IDs for incident response.
