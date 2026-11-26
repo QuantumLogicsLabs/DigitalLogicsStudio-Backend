@@ -298,7 +298,6 @@ async function uncompleteProblem(req, res, next) {
 async function recordAttempt(req, res, next) {
   try {
     const problemId = parsePositiveProblemId(req.params.problemId);
-
     const { title, tags, topicId, subject } = readProgressPayload(req.body);
     const dateKey = resolveDateKey(req.body);
     const progress = req.progress;
