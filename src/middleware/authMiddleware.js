@@ -26,7 +26,7 @@ async function protect(req, res, next) {
     return next(createHttpError(401, "Session is invalid or has expired."));
   }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+  try {
     const user = await User.findById(decoded.userId).select(AUTH_SELECT_FIELDS);
 
     if (!user) {
