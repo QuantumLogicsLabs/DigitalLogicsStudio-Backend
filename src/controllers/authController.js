@@ -261,6 +261,9 @@ async function forgotPassword(req, res, next) {
   }
 }
 
+const INVALID_OTP_MESSAGE = "Invalid or expired verification code.";
+const OTP_FIELDS = "+resetPassword.otpHash +resetPassword.otpExpires +resetPassword.otpAttempts";
+
 async function verifyResetOtp(req, res, next) {
   try {
     const { email, otp } = req.body;
