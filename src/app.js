@@ -24,7 +24,7 @@ const app = express();
 app.disable("x-powered-by");
 
 // ─── Trust proxy (required on Vercel / behind load balancers) ────────────────
-app.set("trust proxy", 1);
+app.set("trust proxy", process.env.VERCEL ? 1 : false);
 
 // ─── Body parsers ────────────────────────────────────────────────────────────
 // NEW: PATCH /api/auth/profile accepts a base64 avatar image, which blows
