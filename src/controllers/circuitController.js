@@ -107,7 +107,11 @@ async function updateCircuit(req, res, next) {
  */
 async function listCircuits(req, res, next) {
   try {
-    const docs = await SavedCircuit.find({ userId: req.user._id }).sort({ updatedAt: -1 });
+    const docs = await SavedCircuit.aggregate([
+      { $match: { userId: req.user._id } },
+      { $sort: { updatedAt: -1 } },
+      { $project: { name: 1, createdAt: 1, updatedAt: 1, wireCount: { $size: { $ifNull: ["$wires", []] } }, icCount: { $size: { $ifNull: ["$placedICs", []] } } } },
+    ]);
 
     res.status(200).json({
       success: true,
