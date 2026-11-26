@@ -399,7 +399,7 @@ async function updateNotificationPreferences(req, res, next) {
   }
 }
 
-// NEW — PATCH /api/auth/profile. Updates display name and/or avatar for the
+// PATCH /api/auth/profile. Updates display name and/or avatar for the
 // logged-in user. Both fields are optional but at least one must be
 // present; send `avatarDataUrl: null` to remove an existing photo.
 async function updateProfile(req, res, next) {
