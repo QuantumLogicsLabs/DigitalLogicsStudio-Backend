@@ -304,14 +304,21 @@ async function verifyResetOtp(req, res, next) {
 
     // Consume the code exactly once, even if two correct guesses race.
     const resetToken = generateResetToken();
-    user.resetPassword = {
-      otpHash: null,
-      otpExpires: null,
-      otpAttempts: 0,
-      tokenHash: hashValue(resetToken),
-      tokenExpires: new Date(Date.now() + RESET_TOKEN_TTL_MS),
-    };
-    await user.save({ validateBeforeSave: false });
+    const consumed = await User.updateOne(
+      { _id: user._id, "resetPassword.otpHash": otpHash },
+      {
+        $set: {
+          "resetPassword.otpHash": null,
+          "resetPassword.otpExpires": null,
+          "resetPassword.otpAttempts": 0,
+          "resetPassword.tokenHash": hashValue(resetToken),
+          "resetPassword.tokenExpires": new Date(Date.now() + RESET_TOKEN_TTL_MS),
+        },
+      },
+    );
+    if (consumed.modifiedCount !== 1) {
+      throw createHttpError(400, INVALID_OTP_MESSAGE);
+    }
 
     res.status(200).json({
       success: true,
