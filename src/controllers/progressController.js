@@ -393,7 +393,8 @@ async function openTopic(req, res, next) {
  */
 async function toggleSubtopic(req, res, next) {
   try {
-    const { topicId, subtopicId } = req.params;
+    const topicId = readId(req.params.topicId, "Topic id");
+    const subtopicId = readId(req.params.subtopicId, "Subtopic id");
     const { title, totalSubtopics, subject } = readProgressPayload(req.body);
     const equivalentSubtopicIds = req.body?.equivalentSubtopicIds || [];
     const dateKey = resolveDateKey(req.body);
