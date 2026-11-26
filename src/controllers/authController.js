@@ -504,6 +504,7 @@ async function deleteAccount(req, res, next) {
       SavedProject.deleteMany({ userId: user._id }),
       BoardComment.deleteMany({ authorId: user._id }),
     ]);
+    await user.deleteOne();
 
     clearAuthCookie(res);
 
