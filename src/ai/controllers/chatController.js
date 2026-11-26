@@ -118,11 +118,19 @@ async function prepareCompletion(req, res) {
       model: GROQ_DEFAULTS.model,
       max_tokens: GROQ_DEFAULTS.maxTokens,
       temperature: GROQ_DEFAULTS.temperature,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: message },
-      ],
-    });
+      messages: [{ role: "system", content: systemPrompt }, ...history, { role: "user", content: message }],
+    },
+  };
+}
+
+async function handleChat(req, res) {
+  const prepared = await prepareCompletion(req, res);
+  if (!prepared) return;
+
+  try {
+    const completion = await prepared.groqClient.chat.completions.create(prepared.params);
+    const choice = completion?.choices?.[0];
+    const reply = choice?.message?.content?.trim();
 
     const reply = completion?.choices?.[0]?.message?.content?.trim();
     if (!reply) {
