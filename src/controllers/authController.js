@@ -486,7 +486,7 @@ async function deleteAccount(req, res, next) {
   try {
     const { password } = req.body || {};
 
-    if (!password) {
+    if (typeof password !== "string" || !password) {
       throw createHttpError(400, "Please confirm your password to delete your account.");
     }
 
