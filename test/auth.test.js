@@ -100,7 +100,7 @@ test("password reset: OTP, attempt cap that parallel guesses cannot bypass, and 
   // (Kept under the per-IP verify limiter of 15 per 15 minutes, which this
   // test's later requests also count against.)
   const guesses = await Promise.all(
-    Array.from({ length: 20 }, () => anon.post("/api/auth/verify-reset-otp", { email: credentials.email, otp: wrong })),
+    Array.from({ length: 10 }, () => anon.post("/api/auth/verify-reset-otp", { email: credentials.email, otp: wrong })),
   );
   const evaluated = guesses.filter((r) => r.status === 400).length;
   assert.ok(evaluated <= 5, `only 5 guesses may be evaluated, got ${evaluated}`);
