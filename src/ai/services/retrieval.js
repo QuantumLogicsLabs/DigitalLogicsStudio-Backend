@@ -53,16 +53,14 @@ async function retrieveContext(query, { course } = {}) {
   try {
     const index = getPineconeIndex();
     if (!index) return null;
-    const results = await index.searchRecords({
-      query: {
-        inputs: { text: query },
-        topK: TOP_K,
-      },
-      fields: ["text", "source", "chapter"],
-    });
 
-    const matches = results?.result?.hits || [];
-    if (!matches.length) return null;
+    const results = await withTimeout(
+      index.searchRecords({
+        query: { inputs: { text: query }, topK: TOP_K + OVERFETCH },
+        fields: ["text", "source"],
+      }),
+      RETRIEVAL_TIMEOUT_MS,
+    );
 
     const contextChunks = matches
       .filter((match) => match._score > 0.5)
