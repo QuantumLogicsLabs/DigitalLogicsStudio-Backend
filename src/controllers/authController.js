@@ -34,13 +34,18 @@ const MAX_AVATAR_DATA_URL_LENGTH = 7 * 1024 * 1024; // ~7MB of encoded text
 // Raster images only: an SVG "image" can carry script.
 const AVATAR_DATA_URL_PATTERN = /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 
-function sanitizeUser(user) {
+const MAX_EMAIL_LENGTH = 254;
+const MIN_PASSWORD_LENGTH = 8;
+// bcrypt only uses the first 72 bytes; anything far beyond that is a mistake or abuse.
+const MAX_PASSWORD_LENGTH = 128;
+
+function sanitizeUser(user, avatarUrl = user.avatarUrl) {
   return {
     id: user._id,
     name: user.name,
     email: user.email,
     role: user.role || "student",
-    avatarUrl: user.avatarUrl || null,
+    avatarUrl: avatarUrl || null,
     solvedProblems: user.solvedProblems || [],
     createdAt: user.createdAt,
     emailNotificationsOptedOut: user.notifications?.optedOut || false,
