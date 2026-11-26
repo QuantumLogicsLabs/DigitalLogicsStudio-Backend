@@ -6,15 +6,23 @@ const { startLocalScheduler } = require("./src/services/scheduler");
 const { errorHandler } = require("./src/middleware/errorMiddleware");
 const { createHttpError } = require("./src/utils/httpError");
 
-const PORT = process.env.PORT || 5000;
-
-const validateEnvironment = () => {
-  const required = ["MONGO_URI", "JWT_SECRET"];
-  const missing = required.filter((v) => !process.env[v]);
-  if (missing.length > 0) {
-    throw new Error(
-      `Missing required environment variables: ${missing.join(", ")}`,
-    );
+function validateEnvironment() {
+  const missing = ["MONGO_URI", "JWT_SECRET"].filter(key => !process.env[key]);
+  if (missing.length) throw new Error(`Missing environment variables: ${missing.join(", ")}`);
+}
+let connecting;
+async function ensureDatabase() {
+  if (mongoose.connection.readyState === 1) return;
+  if (!connecting) connecting = connectDB().finally(() => { connecting = null; });
+  await connecting;
+}
+async function handler(req, res) {
+  if (req.method === "OPTIONS") return app(req, res);
+  try {
+    validateEnvironment();
+    await ensureDatabase();
+  } catch (error) {
+    return errorHandler(createHttpError(503, "Database or server configuration unavailable."), req, res, () => {});
   }
 };
 
