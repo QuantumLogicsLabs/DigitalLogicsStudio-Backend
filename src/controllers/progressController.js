@@ -399,16 +399,10 @@ async function toggleSubtopic(req, res, next) {
     const equivalentSubtopicIds = readEquivalentIds(req.body?.equivalentSubtopicIds);
     const dateKey = resolveDateKey(req.body);
 
-    entry.title = title || entry.title;
-    if (totalSubtopics !== undefined) entry.totalSubtopics = Number(totalSubtopics);
-    entry.openedAt = entry.openedAt || new Date();
-    entry.subject = subject || entry.subject;
-
-    const completed = new Set(entry.completedSubtopics);
-    const equivalentIds = Array.from(
-      new Set([subtopicId, ...equivalentSubtopicIds].filter(Boolean)),
-    );
-    const isCompleted = equivalentIds.some((id) => completed.has(id));
+    const topicProgress = await updateProgress(
+      req,
+      (progress) => {
+        const entry = progress.getTopicProgress(topicId, subject);
 
     const readDays = entry.subtopicReadDays.filter(
       (r) => !equivalentIds.includes(r.subtopicId),
