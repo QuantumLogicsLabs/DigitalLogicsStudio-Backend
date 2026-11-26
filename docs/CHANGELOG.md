@@ -64,8 +64,9 @@ Reliability
 
 Testing
 - `npm test`: 34 tests (Node's test runner) against the real app and an in-memory MongoDB
-  (`mongodb-memory-server`, version pinned in `package.json` → `config`). No email, AI or
-  real database calls.
+  (`mongodb-memory-server-core`, version pinned in `package.json` → `config`; the binary
+  is downloaded on the first test run, not at install, so deploy builds are unaffected).
+  No email, AI or real database calls.
 
 ### Added
 
