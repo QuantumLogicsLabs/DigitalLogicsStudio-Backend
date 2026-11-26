@@ -147,7 +147,7 @@ async function registerUser(req, res, next) {
       password,
     });
 
-    const token = generateToken(user._id.toString());
+    const token = generateToken(user._id.toString(), user.sessionVersion);
     setAuthCookie(res, token);
 
     sendWelcomeNotification(user);
