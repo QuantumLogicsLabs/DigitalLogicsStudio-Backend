@@ -32,7 +32,12 @@ function getCookieOptions() {
   };
 }
 
-function generateToken(userId) {
+/**
+ * @param {string} userId
+ * @param {number} [sessionVersion] the user's current User.sessionVersion;
+ *   `protect` rejects the token once the password changes and this moves on.
+ */
+function generateToken(userId, sessionVersion = 0) {
   assertAuthConfig();
 
   return jwt.sign({ userId }, process.env.JWT_SECRET, {
