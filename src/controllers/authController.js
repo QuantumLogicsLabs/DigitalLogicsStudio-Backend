@@ -218,7 +218,7 @@ const GENERIC_OTP_MESSAGE =
 
 async function forgotPassword(req, res, next) {
   try {
-    const { email } = req.body;
+    const { email } = req.body || {};
 
     if (!email || !validateEmail(email)) {
       throw createHttpError(400, "Please provide a valid email address.");
