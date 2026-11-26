@@ -156,7 +156,8 @@ async function runWeeklyDigest() {
       { "notifications.lastDigestSentAt": null },
       { "notifications.lastDigestSentAt": { $lte: dueCutoff } },
     ],
-  });
+  }).select(JOB_USER_FIELDS);
+  const progressByUser = await loadProgressByUser(candidates, "activityLog");
 
   let sent = 0;
 
