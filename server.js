@@ -42,7 +42,22 @@ if (process.env.NODE_ENV !== "production") {
   // so the browser saw no Access-Control-Allow-Origin and blocked the request.
   validateEnvironment();
 
-  let ready = false;
+  const mongoose = require("mongoose");
+  let connecting = null;
+
+  // Connects lazily, shares one attempt between concurrent requests, and
+  // tries again on a later request if the database was unreachable — rather
+  // than marking a warm instance "ready" after a failed attempt and serving
+  // database errors until the next cold start.
+  const ensureDatabase = () => {
+    if (mongoose.connection.readyState === 1) return Promise.resolve();
+    if (!connecting) {
+      connecting = connectDB().finally(() => {
+        connecting = null;
+      });
+    }
+    return connecting;
+  };
 
   module.exports = async (req, res) => {
     // Answer preflight immediately — no DB needed
