@@ -122,9 +122,7 @@ function readEquivalentIds(value) {
 }
 
 function readProgressPayload(body = {}) {
-  const { title = "", tags = [], topicId = null, totalSubtopics, subject } = body;
-  // Accept "dld" or "coal"; default to "dld" for any unknown value
-  const normalizedSubject = subject === "coal" ? "coal" : "dld";
+  const { title, tags, topicId, totalSubtopics, subject } = body || {};
 
   return {
     title,
