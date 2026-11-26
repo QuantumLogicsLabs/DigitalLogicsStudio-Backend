@@ -24,10 +24,9 @@ async function handler(req, res) {
   } catch (error) {
     return errorHandler(createHttpError(503, "Database or server configuration unavailable."), req, res, () => {});
   }
-};
-
-if (process.env.NODE_ENV !== "production") {
-  // ── Local development ────────────────────────────────────────────────────
+  return app(req, res);
+}
+if (require.main === module && !process.env.VERCEL) {
   (async () => {
     try {
       validateEnvironment();
