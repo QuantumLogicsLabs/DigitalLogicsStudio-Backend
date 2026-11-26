@@ -552,6 +552,32 @@ Overwrites an existing circuit owned by the user. Same body shape as create.
 
 Deletes a circuit owned by the user.
 
+## Custom Components (`/api/custom-components`)
+
+Auth: `protect`. Every route only sees the logged-in user's own components; another
+user's id (or a malformed id) is a `404`.
+
+### `GET /api/custom-components`
+
+The user's components, most recently updated first.
+
+### `POST /api/custom-components`
+
+Body: `{ name?, description?, inputs: [{ label }], outputs: [{ label }], gates?, wires? }`.
+Needs 1–16 inputs and 1–16 outputs. Returns `201` with `{ component }`.
+
+### `GET /api/custom-components/:id`
+
+One component.
+
+### `PUT /api/custom-components/:id`
+
+Partial update — only the fields sent change. The same limits apply (`400` otherwise).
+
+### `DELETE /api/custom-components/:id`
+
+Deletes the component.
+
 ## AI Assistant Endpoints (`/api/ai`)
 
 Auth: `requireAiAuth` (Bearer JWT or the same cookie; unauthenticated allowed only in
