@@ -2,6 +2,18 @@ const nodemailer = require("nodemailer");
 
 let transporter = null;
 
+// User-controlled values (the display name) go into HTML emails. Sign-up
+// doesn't verify the address, so without escaping anyone could put markup —
+// e.g. a phishing link — into an email delivered to someone else's inbox.
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function getTransporter() {
   if (transporter) return transporter;
 
