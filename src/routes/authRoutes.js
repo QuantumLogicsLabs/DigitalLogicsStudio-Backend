@@ -357,7 +357,8 @@ router.post("/change-password", protect, changePassword);
  *     tags: [Auth]
  *     description: >
  *       Requires `protect` and password confirmation. Cascades to delete the
- *       user's `UserProgress` document and any `EmailQueue` rows, then
+ *       user's progress, queued emails, saved circuits, custom components,
+ *       Boolforge projects and board comments, then
  *       clears the auth cookie. Irreversible. DELETE /account rather than
  *       POST /delete-account to match the frontend's existing
  *       `authService.deleteAccount()` call, which sends the password as a
