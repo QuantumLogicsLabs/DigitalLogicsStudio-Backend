@@ -271,9 +271,6 @@ async function verifyResetOtp(req, res, next) {
     requireString(otp, "Email and verification code are required.");
 
     const normalizedEmail = normalizeEmail(email);
-    const user = await User.findOne({ email: normalizedEmail }).select(
-      "+resetPassword.otpHash +resetPassword.otpExpires +resetPassword.otpAttempts",
-    );
 
     if (!user || !user.resetPassword?.otpHash || !user.resetPassword?.otpExpires) {
       throw createHttpError(400, "Invalid or expired verification code.");
