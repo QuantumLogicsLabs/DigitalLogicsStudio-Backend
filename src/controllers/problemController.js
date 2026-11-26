@@ -62,7 +62,7 @@ function readProblemPayload(body = {}) {
   if (!isStringList(inputs) || inputs.length === 0) {
     throw createHttpError(400, "At least one input port is required.");
   }
-  if (!Array.isArray(outputs) || outputs.length === 0) {
+  if (!isStringList(outputs) || outputs.length === 0) {
     throw createHttpError(400, "At least one output port is required.");
   }
   if (!Array.isArray(truthTable)) {
