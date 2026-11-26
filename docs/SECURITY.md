@@ -73,4 +73,3 @@ npm audit
 ```
 
 Do not blindly upgrade major versions in a security PR unless required. Keep security fixes focused and easy to review.
-
