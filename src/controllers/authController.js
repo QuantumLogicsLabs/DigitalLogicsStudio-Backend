@@ -167,7 +167,9 @@ async function loginUser(req, res, next) {
   try {
     assertAuthConfig();
 
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
+    requireString(email, "Email and password are required.");
+    requireString(password, "Email and password are required.");
 
     if (!email || !password) {
       throw createHttpError(400, "Email and password are required.");
