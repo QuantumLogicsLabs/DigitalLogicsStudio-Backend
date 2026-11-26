@@ -332,15 +332,11 @@ async function verifyResetOtp(req, res, next) {
 
 async function resetPassword(req, res, next) {
   try {
-    const { email, resetToken, password } = req.body;
-
-    if (!email || !resetToken || !password) {
-      throw createHttpError(400, "Email, reset token, and new password are required.");
-    }
-
-    if (password.length < 8) {
-      throw createHttpError(400, "Password must be at least 8 characters long.");
-    }
+    const { email, resetToken, password } = req.body || {};
+    requireString(email, "Email, reset token, and new password are required.");
+    requireString(resetToken, "Email, reset token, and new password are required.");
+    requireString(password, "Email, reset token, and new password are required.");
+    validateNewPassword(password);
 
     const normalizedEmail = normalizeEmail(email);
     const user = await User.findOne({ email: normalizedEmail }).select(
