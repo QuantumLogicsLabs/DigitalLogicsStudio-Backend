@@ -103,7 +103,14 @@ const userProgressSchema = new mongoose.Schema(
         activityLog: { type: [activityDaySchema], default: [] },
         recentEvents: { type: [recentEventSchema], default: [] },
     },
-    { timestamps: true },
+    {
+        timestamps: true,
+        // Every save checks the document version, so two requests editing the
+        // same user's progress at once can't silently overwrite each other —
+        // the later save fails with a VersionError and is retried on fresh
+        // data (see updateProgress in controllers/progressController.js).
+        optimisticConcurrency: true,
+    },
 );
 
 // ─── Helpers (moved from User.js, now operate on the progress doc) ───────────
