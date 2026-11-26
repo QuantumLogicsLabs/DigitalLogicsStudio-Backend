@@ -6,7 +6,8 @@ async function requireAiAuth(req, res, next) {
   const header = req.headers.authorization || "";
   const token = /^Bearer\s+(.+)$/i.exec(header)?.[1]?.trim() || req.cookies?.token;
   if (!token) {
-    if (process.env.NODE_ENV !== "production" && isLocalDevRequest(req)) {
+    const loopback = ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress);
+    if (process.env.NODE_ENV === "development" && process.env.AI_ALLOW_LOCAL_ANONYMOUS === "true" && loopback && !req.headers["x-forwarded-for"]) {
       req.user = null;
       return next();
     }
