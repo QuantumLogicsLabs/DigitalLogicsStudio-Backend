@@ -98,7 +98,7 @@ function buildMilestoneEmail(user, milestone) {
 function buildWeeklyDigestEmail(user, stats) {
   const subject = "Your week on Digital Logics Studio";
   const html = baseLayout(
-    `Here's your week, ${user.name}`,
+    `Here's your week, ${escapeHtml(user.name)}`,
     `<ul style="padding-left: 18px; line-height: 1.8;">
        <li><strong>${stats.attempts}</strong> attempts made</li>
        <li><strong>${stats.solved}</strong> problems solved</li>
