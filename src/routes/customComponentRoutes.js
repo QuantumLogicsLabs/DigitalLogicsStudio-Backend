@@ -54,6 +54,48 @@ router.post("/", createComponent);
 /**
  * @swagger
  * /api/custom-components/{id}:
+ *   get:
+ *     summary: Get one of the authenticated user's custom components
+ *     tags: [CustomComponents]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: The component
+ *       404:
+ *         description: Not found / not owned by this user
+ */
+router.get("/:id", getComponentById);
+
+/**
+ * @swagger
+ * /api/custom-components/{id}:
+ *   put:
+ *     summary: Update a custom component (only the fields sent are changed)
+ *     tags: [CustomComponents]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Component updated
+ *       400:
+ *         description: Invalid payload
+ *       404:
+ *         description: Not found / not owned by this user
+ */
+router.put("/:id", updateComponent);
+
+/**
+ * @swagger
+ * /api/custom-components/{id}:
  *   delete:
  *     summary: Delete a custom component
  *     tags: [CustomComponents]
