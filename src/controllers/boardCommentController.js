@@ -48,9 +48,39 @@ function sanitizeComment(doc, userId) {
 async function listBoardComments(req, res, next) {
   try {
     const boardKey = readBoardKey(req.query.boardKey);
-    const comments = await BoardComment.find({ boardKey })
-      .populate("authorId", "name avatarUrl")
-      .sort({ createdAt: 1 });
+
+    // Joined in the database so oversized avatars are dropped there, instead
+    // of loading every author's full photo into memory first.
+    const comments = await BoardComment.aggregate([
+      { $match: { boardKey } },
+      { $sort: { createdAt: -1 } },
+      { $limit: MAX_LISTED_COMMENTS },
+      { $sort: { createdAt: 1 } },
+      {
+        $lookup: {
+          from: User.collection.collectionName,
+          localField: "authorId",
+          foreignField: "_id",
+          as: "author",
+          pipeline: [
+            {
+              $project: {
+                name: 1,
+                avatarUrl: {
+                  $cond: [
+                    { $lte: [{ $strLenBytes: { $ifNull: ["$avatarUrl", ""] } }, MAX_INLINE_AVATAR_CHARS] },
+                    "$avatarUrl",
+                    null,
+                  ],
+                },
+              },
+            },
+          ],
+        },
+      },
+      { $set: { authorId: { $ifNull: [{ $first: "$author" }, { _id: "$authorId" }] } } },
+      { $project: { author: 0 } },
+    ]);
 
     res.json({ success: true, comments: comments.map((comment) => sanitizeComment(comment, req.user._id)) });
   } catch (error) {
