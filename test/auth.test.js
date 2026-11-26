@@ -96,7 +96,9 @@ test("password reset: OTP, attempt cap that parallel guesses cannot bypass, and 
   const { otp } = sentOtps.at(-1);
   const wrong = otp === "111111" ? "222222" : "111111";
 
-  // 20 wrong guesses fired at once: at most MAX_OTP_ATTEMPTS (5) may be checked.
+  // 10 wrong guesses fired at once: at most MAX_OTP_ATTEMPTS (5) may be checked.
+  // (Kept under the per-IP verify limiter of 15 per 15 minutes, which this
+  // test's later requests also count against.)
   const guesses = await Promise.all(
     Array.from({ length: 20 }, () => anon.post("/api/auth/verify-reset-otp", { email: credentials.email, otp: wrong })),
   );
