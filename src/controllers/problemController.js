@@ -56,7 +56,10 @@ function readProblemPayload(body = {}) {
   if (!["dld", "coal"].includes(course)) {
     throw createHttpError(400, "Course must be 'dld' or 'coal'.");
   }
-  if (!Array.isArray(inputs) || inputs.length === 0) {
+  if (id !== undefined && (!Number.isInteger(id) || id <= 0)) {
+    throw createHttpError(400, "Problem id must be a positive integer.");
+  }
+  if (!isStringList(inputs) || inputs.length === 0) {
     throw createHttpError(400, "At least one input port is required.");
   }
   if (!Array.isArray(outputs) || outputs.length === 0) {
