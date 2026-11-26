@@ -18,7 +18,7 @@ function readBoardKey(value) {
 }
 
 function readCommentText(value) {
-  const text = String(value || "").trim();
+  const text = typeof value === "string" ? value.trim() : "";
   if (!text) throw createHttpError(400, "Comment text cannot be empty.");
   if (text.length > 2000) throw createHttpError(400, "Comment text is too long.");
   return text;
