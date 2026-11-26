@@ -95,3 +95,6 @@ mongodb://127.0.0.1:27017/digital-logics-studio
 
 - `.env` files are ignored; `.env.example` remains tracked
 - `package-lock.json` is tracked and should stay committed
+
+## Corrected export
+See [FIXES_AND_SETUP.md](FIXES_AND_SETUP.md) for changes, local setup, testing limits, and the missing seed catalog notice.
