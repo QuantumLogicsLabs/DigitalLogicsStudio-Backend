@@ -480,9 +480,8 @@ async function changePassword(req, res, next) {
   }
 }
 
-// Permanently deletes the account and its associated data. Implemented
-// previously, now mounted at POST /api/auth/delete-account. Requires the
-// current password as confirmation.
+// DELETE /api/auth/account. Permanently deletes the account and everything
+// it owns. Requires the current password as confirmation.
 async function deleteAccount(req, res, next) {
   try {
     const { password } = req.body;
