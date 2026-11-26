@@ -40,14 +40,14 @@ function classify(error, res) {
 }
 
 function errorHandler(error, req, res, next) {
-  const statusCode =
-    error.statusCode ||
-    error.status ||
-    (res.statusCode && res.statusCode !== 200 ? res.statusCode : 500);
+  if (res.headersSent) return next(error);
 
-  let message = error.message || "Internal server error";
-  if (process.env.NODE_ENV === "production" && error.code === 11000) {
-    message = "An account with these details already exists.";
+  const { status, message } = classify(error, res);
+  const isProduction = process.env.NODE_ENV === "production";
+
+  if (status >= 500) {
+    // Server faults are logged with their detail and returned without it.
+    console.error(`[error] ${req.method} ${req.originalUrl} → ${status}:`, error);
   }
 
   res.status(statusCode).json({
