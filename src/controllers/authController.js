@@ -450,15 +450,10 @@ async function updateProfile(req, res, next) {
 // this one a fresh cookie so it stays signed in.
 async function changePassword(req, res, next) {
   try {
-    const { currentPassword, newPassword } = req.body;
-
-    if (!currentPassword || !newPassword) {
-      throw createHttpError(400, "Current password and new password are required.");
-    }
-
-    if (newPassword.length < 8) {
-      throw createHttpError(400, "New password must be at least 8 characters long.");
-    }
+    const { currentPassword, newPassword } = req.body || {};
+    requireString(currentPassword, "Current password and new password are required.");
+    requireString(newPassword, "Current password and new password are required.");
+    validateNewPassword(newPassword, "New password");
 
     if (newPassword === currentPassword) {
       throw createHttpError(400, "New password must be different from your current password.");
