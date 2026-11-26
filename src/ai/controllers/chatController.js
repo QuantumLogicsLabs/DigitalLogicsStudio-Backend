@@ -149,26 +149,8 @@ async function handleChat(req, res) {
 }
 
 async function handleChatStream(req, res) {
-  const validated = validateBody(req, res);
-  if (!validated) return;
-
-  const { message, context } = validated;
-  const systemPrompt = await buildRAGPrompt({ user: req.user, context, message });
-
-  if (!process.env.GROQ_API_KEY) {
-    return res.status(503).json({
-      error:
-        "AI assistant is not configured. Add GROQ_API_KEY to the backend Vercel project (Production), then redeploy.",
-    });
-  }
-
-  const groqClient = getGroqClient();
-  if (!groqClient) {
-    return res.status(503).json({
-      error:
-        "AI assistant is not configured. Add GROQ_API_KEY to the backend Vercel project (Production), then redeploy.",
-    });
-  }
+  const prepared = await prepareCompletion(req, res);
+  if (!prepared) return;
 
   res.writeHead(200, {
     "Content-Type": "text/event-stream",
