@@ -174,7 +174,7 @@ async function handleChatStream(req, res) {
   });
 
   const sendEvent = (data) => {
-    res.write(`data: ${JSON.stringify(data)}\n\n`);
+    if (!clientGone) res.write(`data: ${JSON.stringify(data)}\n\n`);
   };
 
   let closed = false;
