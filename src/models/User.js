@@ -31,6 +31,15 @@ const userSchema = new mongoose.Schema(
       select: false,
     },
 
+    // Bumped whenever the password changes. Every session token carries the
+    // version it was issued under and `protect` rejects older ones, so a
+    // password change or reset signs out every other device. (Tokens issued
+    // before this field existed carry no version and count as 0.)
+    sessionVersion: {
+      type: Number,
+      default: 0,
+    },
+
     role: {
       type: String,
       enum: ["student", "instructor", "admin"],
