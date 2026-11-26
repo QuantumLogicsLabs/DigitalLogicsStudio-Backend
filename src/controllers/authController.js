@@ -425,6 +425,9 @@ async function updateProfile(req, res, next) {
         if (typeof avatarDataUrl !== "string" || avatarDataUrl.length > MAX_AVATAR_DATA_URL_LENGTH) {
           throw createHttpError(400, "Image is too large. Please choose a smaller photo.");
         }
+        if (!AVATAR_DATA_URL_PATTERN.test(avatarDataUrl)) {
+          throw createHttpError(400, "Please upload a PNG, JPG, GIF, or WebP image.");
+        }
         req.user.avatarUrl = avatarDataUrl;
       }
     }
