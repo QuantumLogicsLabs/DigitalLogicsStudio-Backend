@@ -52,8 +52,8 @@ function errorHandler(error, req, res, next) {
 
   res.status(status).json({
     success: false,
-    message,
-    ...(process.env.NODE_ENV !== "production" && { stack: error.stack }),
+    message: status >= 500 && isProduction ? GENERIC_SERVER_ERROR : message || GENERIC_SERVER_ERROR,
+    ...(!isProduction && { stack: error.stack }),
   });
 }
 
