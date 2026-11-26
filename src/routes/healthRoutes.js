@@ -37,6 +37,7 @@ router.get("/", (req, res) => {
     success: true,
     message: "API is healthy",
     environment: process.env.NODE_ENV || "development",
+    database: DB_STATES[mongoose.connection.readyState] || "unknown",
     ai: {
       groqConfigured: Boolean(process.env.GROQ_API_KEY),
       pineconeConfigured: Boolean(process.env.PINECONE_API_KEY),
