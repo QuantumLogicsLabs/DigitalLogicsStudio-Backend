@@ -378,7 +378,7 @@ async function resetPassword(req, res, next) {
 
 async function updateNotificationPreferences(req, res, next) {
   try {
-    const { optedOut } = req.body;
+    const { optedOut } = req.body || {};
 
     if (typeof optedOut !== "boolean") {
       throw createHttpError(400, "optedOut must be a boolean.");
