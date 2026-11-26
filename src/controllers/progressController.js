@@ -346,7 +346,7 @@ async function recordAttempt(req, res, next) {
  */
 async function openTopic(req, res, next) {
   try {
-    const { topicId } = req.params;
+    const topicId = readId(req.params.topicId, "Topic id");
     const { title, totalSubtopics, subject } = readProgressPayload(req.body);
     const dateKey = resolveDateKey(req.body);
     const progress = req.progress;
