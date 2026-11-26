@@ -264,12 +264,22 @@ async function uncompleteProblem(req, res, next) {
   try {
     const problemId = parsePositiveProblemId(req.params.problemId);
 
-    if (req.user.solvedProblems.includes(problemId)) {
-      req.user.solvedProblems = req.user.solvedProblems.filter((id) => id !== problemId);
-      await req.user.save();
-    }
+    await updateProgress(
+      req,
+      (progress) => {
+        const entry = progress.getProblemProgress(problemId);
+        if (entry.status === "solved") {
+          // Keep the first-solve date before solvedAt is cleared, so a problem
+          // solved before firstSolvedAt existed can't earn its XP a second time.
+          entry.firstSolvedAt = firstSolvedAtOf(entry);
+          entry.status = entry.attempts > 0 ? "attempted" : "not_started";
+          entry.solvedAt = null;
+        }
+      },
+      ["problemProgress"],
+    );
 
-    await saveProgressDoc(progress, ["problemProgress"]);
+    await updateSolvedList(req, "$pull", problemId);
 
     res.status(200).json({
       success: true,
