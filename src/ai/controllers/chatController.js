@@ -49,9 +49,9 @@ function sanitizeHistory(raw) {
   return kept;
 }
 
-async function buildRAGPrompt({ user, context, message }) {
-  const systemPrompt = buildSystemPrompt({ user, context });
-  const bookContext = await retrieveContext(message);
+function buildRetrievalQuery(message, history) {
+  const wordCount = message.split(/\s+/).filter(Boolean).length;
+  if (wordCount > FOLLOW_UP_MAX_WORDS) return message;
 
   if (!bookContext) return systemPrompt;
 
