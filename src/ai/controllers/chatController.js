@@ -178,16 +178,10 @@ async function handleChatStream(req, res) {
   };
 
   try {
-    const stream = await groqClient.chat.completions.create({
-      model: GROQ_DEFAULTS.model,
-      max_tokens: GROQ_DEFAULTS.maxTokens,
-      temperature: GROQ_DEFAULTS.temperature,
-      stream: true,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: message },
-      ],
-    });
+    const stream = await prepared.groqClient.chat.completions.create(
+      { ...prepared.params, stream: true },
+      { signal: upstream.signal },
+    );
 
     for await (const chunk of stream) {
       if (closed) break;
