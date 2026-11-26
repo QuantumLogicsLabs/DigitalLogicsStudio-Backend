@@ -107,8 +107,14 @@ async function prepareCompletion(req, res) {
     return null;
   }
 
-  try {
-    const completion = await groqClient.chat.completions.create({
+  const { message, context, history } = validated;
+  const course = normalizeCourse(context.currentCourse) === "COAL" ? "COAL" : "DLD";
+  const bookContext = await retrieveContext(buildRetrievalQuery(message, history), { course });
+  const systemPrompt = withBookContext(buildSystemPrompt({ user: req.user, context }), bookContext);
+
+  return {
+    groqClient,
+    params: {
       model: GROQ_DEFAULTS.model,
       max_tokens: GROQ_DEFAULTS.maxTokens,
       temperature: GROQ_DEFAULTS.temperature,
