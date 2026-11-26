@@ -76,8 +76,10 @@ ${bookContext}
 function validateBody(req, res) {
   const { message, context, history } = req.body || {};
 
-  const { message, context } = validated;
-  const systemPrompt = await buildRAGPrompt({ user: req.user, context, message });
+  if (!message || typeof message !== "string" || !message.trim()) {
+    res.status(400).json({ error: '"message" is required and must be a non-empty string.' });
+    return null;
+  }
 
   if (!process.env.GROQ_API_KEY) {
     return res.status(503).json({
