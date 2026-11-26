@@ -171,12 +171,9 @@ async function loginUser(req, res, next) {
     requireString(email, "Email and password are required.");
     requireString(password, "Email and password are required.");
 
-    if (!email || !password) {
-      throw createHttpError(400, "Email and password are required.");
-    }
-
-    const normalizedEmail = normalizeEmail(email);
-    const user = await User.findOne({ email: normalizedEmail }).select("+password");
+    const user = password.length <= MAX_PASSWORD_LENGTH
+      ? await User.findOne({ email: normalizeEmail(email) }).select("+password")
+      : null;
 
     if (!user || !(await user.matchPassword(password))) {
       throw createHttpError(401, "Invalid email or password.");
