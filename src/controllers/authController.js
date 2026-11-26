@@ -285,13 +285,16 @@ async function verifyResetOtp(req, res, next) {
       { new: true },
     ).select(OTP_FIELDS);
 
-    if (user.resetPassword.otpAttempts >= MAX_OTP_ATTEMPTS) {
-      user.resetPassword = { otpHash: null, otpExpires: null, otpAttempts: 0 };
-      await user.save({ validateBeforeSave: false });
-      throw createHttpError(
-        429,
-        "Too many incorrect attempts. Please request a new verification code.",
-      );
+    if (!user) {
+      const current = await User.findOne({ email: normalizedEmail }).select(OTP_FIELDS).lean();
+      const reset = current?.resetPassword;
+      if (reset?.otpHash && reset.otpAttempts >= MAX_OTP_ATTEMPTS) {
+        throw createHttpError(
+          429,
+          "Too many incorrect attempts. Please request a new verification code.",
+        );
+      }
+      throw createHttpError(400, INVALID_OTP_MESSAGE);
     }
 
     if (hashValue(otp) !== user.resetPassword.otpHash) {
