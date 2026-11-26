@@ -272,15 +272,18 @@ async function verifyResetOtp(req, res, next) {
 
     const normalizedEmail = normalizeEmail(email);
 
-    if (!user || !user.resetPassword?.otpHash || !user.resetPassword?.otpExpires) {
-      throw createHttpError(400, "Invalid or expired verification code.");
-    }
-
-    if (user.resetPassword.otpExpires.getTime() < Date.now()) {
-      user.resetPassword = { otpHash: null, otpExpires: null, otpAttempts: 0 };
-      await user.save({ validateBeforeSave: false });
-      throw createHttpError(400, "Invalid or expired verification code.");
-    }
+    // Count the attempt atomically *before* checking the code, so parallel
+    // guesses can't all read "0 attempts so far" and bypass the cap.
+    const user = await User.findOneAndUpdate(
+      {
+        email: normalizedEmail,
+        "resetPassword.otpHash": { $ne: null },
+        "resetPassword.otpExpires": { $gt: new Date() },
+        "resetPassword.otpAttempts": { $lt: MAX_OTP_ATTEMPTS },
+      },
+      { $inc: { "resetPassword.otpAttempts": 1 } },
+      { new: true },
+    ).select(OTP_FIELDS);
 
     if (user.resetPassword.otpAttempts >= MAX_OTP_ATTEMPTS) {
       user.resetPassword = { otpHash: null, otpExpires: null, otpAttempts: 0 };
