@@ -109,7 +109,7 @@ Student profile:
 - Current topic: ${describeTopic(currentTopic, course) || "Not specified"}
 - Recently studied: ${recentTopicsLine}
 - Tools used this session: ${toolsLine}
-- Difficulty level: ${normalizedDifficulty.charAt(0).toUpperCase() + normalizedDifficulty.slice(1)}
+- Level: ${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}
 
 Platform curriculum scope:
 ${buildDualCurriculumBlock()}
