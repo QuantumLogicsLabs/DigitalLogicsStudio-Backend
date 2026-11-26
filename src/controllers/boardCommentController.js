@@ -39,7 +39,7 @@ function sanitizeComment(doc, userId) {
     author: {
       id: author._id,
       name: author.name || "Student",
-      avatarUrl: author.avatarUrl || null,
+      avatarUrl: inlineAvatar(author.avatarUrl),
     },
     isOwner: String(author._id) === String(userId),
   };
