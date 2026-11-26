@@ -65,6 +65,9 @@ function readProblemPayload(body = {}) {
   if (!isStringList(outputs) || outputs.length === 0) {
     throw createHttpError(400, "At least one output port is required.");
   }
+  if (inputs.length > 10) {
+    throw createHttpError(400, "A problem can have at most 10 inputs.");
+  }
   if (!Array.isArray(truthTable)) {
     throw createHttpError(400, "truthTable must be an array (use [] for non-circuit problems).");
   }
