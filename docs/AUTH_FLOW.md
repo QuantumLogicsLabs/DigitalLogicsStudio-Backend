@@ -192,8 +192,7 @@ Production uses `sameSite: "none"` because the frontend and backend may be deplo
 
 ## Known Improvement Areas
 
-- Add login rate limiting (currently only the OTP routes are rate-limited; register/login are not).
-- Add account lockout or progressive delay after repeated failures.
+- Add progressive delay after repeated failures (login is rate limited, but there's no lockout).
 - Add email verification before enabling sensitive actions.
 - Add a way to change `role` (see `RBAC_FLOW.md`) if RBAC is going to be used for anything beyond the current Problems write-gate.
 - Add CSRF protection if adding state-changing cookie-authenticated browser forms outside the current JSON API pattern.
