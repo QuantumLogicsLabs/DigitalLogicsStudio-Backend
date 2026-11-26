@@ -411,7 +411,7 @@ async function updateProfile(req, res, next) {
     }
 
     if (name !== undefined) {
-      const trimmed = String(name).trim();
+      const trimmed = typeof name === "string" ? name.trim() : "";
       if (trimmed.length < 2 || trimmed.length > 60) {
         throw createHttpError(400, "Name must be between 2 and 60 characters long.");
       }
