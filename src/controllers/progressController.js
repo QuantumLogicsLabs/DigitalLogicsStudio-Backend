@@ -205,7 +205,6 @@ async function updateSolvedList(req, operation, problemId) {
 async function completeProblem(req, res, next) {
   try {
     const problemId = parsePositiveProblemId(req.params.problemId);
-
     const { title, tags, topicId, subject } = readProgressPayload(req.body);
     const dateKey = resolveDateKey(req.body);
     const progress = req.progress;
