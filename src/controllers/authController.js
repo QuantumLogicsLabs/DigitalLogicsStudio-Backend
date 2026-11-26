@@ -434,6 +434,7 @@ async function updateProfile(req, res, next) {
 
     await req.user.save();
 
+    const avatarUrl = avatarDataUrl !== undefined ? req.user.avatarUrl : await loadAvatarUrl(req.user._id);
     res.status(200).json({
       success: true,
       message: "Profile updated.",
