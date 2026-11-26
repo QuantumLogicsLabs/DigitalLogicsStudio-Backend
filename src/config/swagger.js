@@ -294,7 +294,7 @@ const options = {
       },
     },
   },
-  apis: ["./src/routes/*.js"],
+  apis: [require("path").join(__dirname, "../routes/*.js")],
 };
 
 const swaggerSpec = swaggerJsdoc(options);
