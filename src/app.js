@@ -14,6 +14,7 @@ const circuitRoutes = require("./routes/circuitRoutes");
 const customComponentRoutes = require("./routes/customComponentRoutes");
 const savedProjectRoutes = require("./routes/savedProjectRoutes");
 const boardCommentRoutes = require("./routes/boardCommentRoutes");
+const problemRoutes = require("./routes/problemRoutes");
 
 const { errorHandler, notFound } = require("./middleware/errorMiddleware");
 
