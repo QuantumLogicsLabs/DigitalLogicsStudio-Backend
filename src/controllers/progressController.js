@@ -240,7 +240,11 @@ async function completeProblem(req, res, next) {
       ["problemProgress", "activityLog", "recentEvents"],
     );
 
-    await saveProgressDoc(progress, ["problemProgress", "activityLog", "recentEvents"]);
+    if (await updateSolvedList(req, "$addToSet", problemId)) {
+      // Milestone emails (5, 10, 25 solved, ...). Fire-and-forget — never
+      // blocks the response; failures are only logged (notificationService).
+      checkMilestones(req.user, req.user.solvedProblems.length);
+    }
 
     res.status(200).json({
       success: true,
@@ -259,16 +263,6 @@ async function completeProblem(req, res, next) {
 async function uncompleteProblem(req, res, next) {
   try {
     const problemId = parsePositiveProblemId(req.params.problemId);
-    const progress = req.progress;
-
-    const entry = progress.getProblemProgress(problemId);
-    if (entry.status === "solved") {
-      // Keep the first-solve date before solvedAt is cleared, so a problem
-      // solved before firstSolvedAt existed can't earn its XP a second time.
-      entry.firstSolvedAt = firstSolvedAtOf(entry);
-      entry.status = entry.attempts > 0 ? "attempted" : "not_started";
-      entry.solvedAt = null;
-    }
 
     if (req.user.solvedProblems.includes(problemId)) {
       req.user.solvedProblems = req.user.solvedProblems.filter((id) => id !== problemId);
