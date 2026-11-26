@@ -79,6 +79,48 @@ function parsePositiveProblemId(problemId) {
   return parsedId;
 }
 
+function readId(value, label) {
+  if (typeof value !== "string" || !value.trim() || value.length > MAX_ID_LENGTH) {
+    throw createHttpError(400, `${label} must be a non-empty string of at most ${MAX_ID_LENGTH} characters.`);
+  }
+  return value;
+}
+
+function readOptionalString(value, label, maxLength) {
+  if (value === undefined || value === null) return "";
+  if (typeof value !== "string") throw createHttpError(400, `${label} must be a string.`);
+  return value.trim().slice(0, maxLength);
+}
+
+function readTags(tags) {
+  if (tags === undefined || tags === null) return [];
+  if (!Array.isArray(tags) || tags.length > MAX_TAGS || tags.some((t) => typeof t !== "string")) {
+    throw createHttpError(400, `tags must be an array of at most ${MAX_TAGS} strings.`);
+  }
+  return tags.map((t) => t.trim().slice(0, MAX_TAG_LENGTH)).filter(Boolean);
+}
+
+function readTotalSubtopics(value) {
+  if (value === undefined || value === null) return undefined;
+  const total = Number(value);
+  if (!Number.isInteger(total) || total < 0 || total > MAX_SUBTOPICS) {
+    throw createHttpError(400, `totalSubtopics must be a whole number from 0 to ${MAX_SUBTOPICS}.`);
+  }
+  return total;
+}
+
+function readEquivalentIds(value) {
+  if (value === undefined || value === null) return [];
+  if (
+    !Array.isArray(value) ||
+    value.length > MAX_EQUIVALENT_IDS ||
+    value.some((id) => typeof id !== "string" || id.length > MAX_ID_LENGTH)
+  ) {
+    throw createHttpError(400, `equivalentSubtopicIds must be an array of at most ${MAX_EQUIVALENT_IDS} ids.`);
+  }
+  return value;
+}
+
 function readProgressPayload(body = {}) {
   const { title = "", tags = [], topicId = null, totalSubtopics, subject } = body;
   // Accept "dld" or "coal"; default to "dld" for any unknown value
