@@ -61,7 +61,11 @@ async function saveProject(req, res, next) {
  */
 async function listProjects(req, res, next) {
   try {
-    const docs = await SavedProject.find({ userId: req.user._id }).sort({ updatedAt: -1 });
+    const docs = await SavedProject.aggregate([
+      { $match: { userId: req.user._id } },
+      { $sort: { updatedAt: -1 } },
+      { $project: { name: 1, updatedAt: 1, versionCount: { $size: "$versions" }, lastSavedAt: { $arrayElemAt: ["$versions.time", 0] } } },
+    ]);
     res.status(200).json({ success: true, projects: docs.map(sanitizeSummary) });
   } catch (error) {
     next(error);
