@@ -31,6 +31,27 @@ const COAL_CURRICULUM = [
 ];
 
 const VALID_DIFFICULTIES = ["beginner", "intermediate", "advanced"];
+const MAX_FIELD_CHARS = 60;
+const MAX_LIST_ITEMS = 10;
+
+/**
+ * Context fields come straight from the client and are interpolated into the
+ * system prompt, so strip anything that could break out of a profile line
+ * (newlines, control characters) and cap the length.
+ */
+function clean(value, maxChars = MAX_FIELD_CHARS) {
+  if (typeof value !== "string") return "";
+  return value
+    .replace(/[\u0000-\u001f\u007f]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, maxChars);
+}
+
+function cleanList(values) {
+  if (!Array.isArray(values)) return [];
+  return values.map((v) => clean(v)).filter(Boolean).slice(0, MAX_LIST_ITEMS);
+}
 
 function titleCase(slug = "") {
   return slug
