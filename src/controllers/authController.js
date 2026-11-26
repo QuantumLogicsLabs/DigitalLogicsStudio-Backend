@@ -142,7 +142,7 @@ async function registerUser(req, res, next) {
     }
 
     const user = await User.create({
-      name: name.trim(),
+      name: trimmedName,
       email: normalizedEmail,
       password,
     });
