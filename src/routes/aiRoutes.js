@@ -56,12 +56,7 @@ const router = express.Router();
  *       content:
  *         application/json:
  *           schema:
- *             type: object
- *             required: [message]
- *             properties:
- *               message:
- *                 type: string
- *                 example: "Explain how a half adder works."
+ *             $ref: '#/components/schemas/AiChatRequest'
  *     responses:
  *       200:
  *         description: AI response generated successfully
