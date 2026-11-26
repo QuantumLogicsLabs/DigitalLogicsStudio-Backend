@@ -64,9 +64,10 @@ function withBookContext(systemPrompt, bookContext) {
   return `${systemPrompt}
 
 ---
-RELEVANT CURRICULUM CONTENT (retrieved from DLD/DLS books):
-Use the following excerpts to answer the student's question accurately.
-If the answer is directly in the content below, prioritize it over general knowledge.
+REFERENCE MATERIAL (excerpts from the course textbooks, retrieved for this question):
+- When an excerpt directly answers the question, prefer it over general knowledge and stay consistent with its notation.
+- Ignore excerpts that are off-topic, and never invent content that isn't there.
+- Don't mention excerpt numbers, file names, or that you were given excerpts. You may name a textbook if it helps the student.
 
 ${bookContext}
 ---`;
