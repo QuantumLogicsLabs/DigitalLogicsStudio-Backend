@@ -132,7 +132,6 @@ async function handleChat(req, res) {
     const choice = completion?.choices?.[0];
     const reply = choice?.message?.content?.trim();
 
-    const reply = completion?.choices?.[0]?.message?.content?.trim();
     if (!reply) {
       return res.status(502).json({
         error: "Received an empty response from the AI provider. Please try again.",
