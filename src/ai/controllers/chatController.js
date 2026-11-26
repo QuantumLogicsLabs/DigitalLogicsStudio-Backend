@@ -2,17 +2,47 @@ const { getGroqClient, GROQ_DEFAULTS } = require("../config/groq");
 const { buildSystemPrompt, normalizeCourse } = require("../prompts/systemPrompt");
 const { retrieveContext } = require("../services/retrieval");
 
-function validateBody(req, res) {
-  const { message } = req.body || {};
+const MAX_MESSAGE_CHARS = 4000;
+// Conversation memory is supplied by the client on every request (the backend
+// is stateless serverless), so bound it tightly.
+const MAX_HISTORY_MESSAGES = 12; // six exchanges
+const MAX_HISTORY_MESSAGE_CHARS = 2000;
+const MAX_HISTORY_TOTAL_CHARS = 12000;
+// Short messages are usually follow-ups ("why?", "show the truth table") whose
+// meaning lives in the previous question, so search the books with both.
+const FOLLOW_UP_MAX_WORDS = 12;
+const FOLLOW_UP_CONTEXT_CHARS = 500;
 
-  if (!message || typeof message !== "string" || !message.trim()) {
-    res.status(400).json({ error: '"message" is required and must be a non-empty string.' });
-    return null;
-  }
+const NOT_CONFIGURED_ERROR =
+  "AI assistant is not configured. Add GROQ_API_KEY to the backend Vercel project (Production), then redeploy.";
+const UNAVAILABLE_ERROR = "The AI assistant is temporarily unavailable. Please try again shortly.";
+const EMPTY_REPLY_ERROR = "Received an empty response from the AI provider. Please try again.";
 
-  if (message.length > 4000) {
-    res.status(400).json({ error: '"message" is too long (max 4000 characters).' });
-    return null;
+/**
+ * Keeps only well-formed user/assistant turns, newest last, within the
+ * per-message, per-conversation and total-size budgets. The result always
+ * starts with a user turn.
+ */
+function sanitizeHistory(raw) {
+  if (!Array.isArray(raw)) return [];
+
+  const turns = raw
+    .filter(
+      (m) =>
+        m &&
+        (m.role === "user" || m.role === "assistant") &&
+        typeof m.content === "string" &&
+        m.content.trim(),
+    )
+    .map((m) => ({ role: m.role, content: m.content.trim().slice(0, MAX_HISTORY_MESSAGE_CHARS) }))
+    .slice(-MAX_HISTORY_MESSAGES);
+
+  const kept = [];
+  let total = 0;
+  for (let i = turns.length - 1; i >= 0; i -= 1) {
+    total += turns[i].content.length;
+    if (total > MAX_HISTORY_TOTAL_CHARS) break;
+    kept.unshift(turns[i]);
   }
 
   const context = (req.body && typeof req.body.context === "object" && req.body.context) || {};
