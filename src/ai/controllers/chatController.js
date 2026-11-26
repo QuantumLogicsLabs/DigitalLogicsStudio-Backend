@@ -177,11 +177,6 @@ async function handleChatStream(req, res) {
     if (!clientGone) res.write(`data: ${JSON.stringify(data)}\n\n`);
   };
 
-  let closed = false;
-  req.on("close", () => {
-    closed = true;
-  });
-
   try {
     const stream = await groqClient.chat.completions.create({
       model: GROQ_DEFAULTS.model,
