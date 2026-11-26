@@ -65,12 +65,7 @@ if (process.env.NODE_ENV !== "production") {
       return app(req, res);
     }
 
-    // Lazy-connect on first real request
-    if (!ready) {
-      await connectDB();
-      ready = true;
-    }
-
+    await ensureDatabase();
     app(req, res);
   };
 }
