@@ -202,11 +202,15 @@ function logoutUser(req, res) {
   });
 }
 
-function getCurrentUser(req, res) {
-  res.status(200).json({
-    success: true,
-    user: sanitizeUser(req.user),
-  });
+async function getCurrentUser(req, res, next) {
+  try {
+    res.status(200).json({
+      success: true,
+      user: sanitizeUser(req.user, await loadAvatarUrl(req.user._id)),
+    });
+  } catch (error) {
+    next(error);
+  }
 }
 
 const GENERIC_OTP_MESSAGE =
