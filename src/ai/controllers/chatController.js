@@ -160,6 +160,18 @@ async function handleChatStream(req, res) {
     Connection: "keep-alive",
     "X-Accel-Buffering": "no",
   });
+  if (typeof res.flushHeaders === "function") res.flushHeaders();
+
+  // `res` (not `req`) is the reliable disconnect signal: on Node >= 16 the
+  // request's own "close" fires as soon as its body has been read.
+  const upstream = new AbortController();
+  let clientGone = false;
+  res.on("close", () => {
+    if (!res.writableFinished) {
+      clientGone = true;
+      upstream.abort();
+    }
+  });
 
   const sendEvent = (data) => {
     res.write(`data: ${JSON.stringify(data)}\n\n`);
