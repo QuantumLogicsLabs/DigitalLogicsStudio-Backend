@@ -94,12 +94,7 @@ router.post("/chat", requireAiAuth, aiChatRateLimiter, handleChat);
  *       content:
  *         application/json:
  *           schema:
- *             type: object
- *             required: [message]
- *             properties:
- *               message:
- *                 type: string
- *                 example: "Explain Boolean algebra."
+ *             $ref: '#/components/schemas/AiChatRequest'
  *     responses:
  *       200:
  *         description: Stream connection established
