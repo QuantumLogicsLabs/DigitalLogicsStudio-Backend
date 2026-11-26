@@ -74,7 +74,7 @@ function baseLayout(heading, bodyHtml) {
 function buildWelcomeEmail(user) {
   const subject = "Welcome to Digital Logics Studio";
   const html = baseLayout(
-    `Welcome, ${user.name}`,
+    `Welcome, ${escapeHtml(user.name)}`,
     `<p>Your account is ready. Digital Logics Studio helps you practice digital logic design problems with instant feedback.</p>
      <p>Jump in and solve your first problem to start tracking progress.</p>`,
   );
