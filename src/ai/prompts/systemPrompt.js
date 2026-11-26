@@ -74,6 +74,18 @@ function buildDualCurriculumBlock() {
   return `Digital Logic Design (DLD):\n${dld}\n\nCOAL / Computer Organization:\n${coal}`;
 }
 
+function normalizeCourse(currentCourse) {
+  return String(currentCourse || "").toUpperCase() === "COAL" ? "COAL" : "DLS";
+}
+
+const DIFFICULTY_GUIDANCE = {
+  beginner:
+    "Explain fundamentals carefully, define each term the first time you use it, use small concrete examples, and don't jump ahead.",
+  intermediate: "Skip trivial basics, but don't assume graduate-level background.",
+  advanced:
+    "Move quickly, use precise technical vocabulary, and bring in edge cases, timing, or optimization trade-offs where they matter.",
+};
+
 function buildSystemPrompt({ user, context = {} } = {}) {
   const {
     name: contextName,
