@@ -7,7 +7,7 @@ function sanitizeSummary(doc) {
   return {
     id: doc._id,
     name: doc.name,
-    versionCount: doc.versions.length,
+    versionCount: doc.versionCount,
     updatedAt: doc.updatedAt,
     lastSavedAt: doc.versions[0]?.time || null,
   };
