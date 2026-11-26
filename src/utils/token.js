@@ -51,7 +51,8 @@ function setAuthCookie(res, token) {
 
 function clearAuthCookie(res) {
   // Must use the same options to properly clear the cookie
-  res.clearCookie("token", getCookieOptions());
+  const { maxAge, ...options } = getCookieOptions();
+  res.clearCookie("token", options);
 }
 
 module.exports = {
