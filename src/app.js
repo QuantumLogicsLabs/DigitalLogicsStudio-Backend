@@ -151,6 +151,7 @@ app.use("/api/internal", internalRoutes);
 app.use("/api/community", communityRoutes);
 app.use("/api/trainer-board", circuitRoutes);
 app.use("/api/custom-components", customComponentRoutes);
+app.use("/api/problems", problemRoutes);
 
 
 // ─── Error handlers ──────────────────────────────────────────────────────────
