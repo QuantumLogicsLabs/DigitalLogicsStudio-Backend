@@ -73,9 +73,8 @@ ${bookContext}
 ---`;
 }
 
-async function handleChat(req, res) {
-  const validated = validateBody(req, res);
-  if (!validated) return;
+function validateBody(req, res) {
+  const { message, context, history } = req.body || {};
 
   const { message, context } = validated;
   const systemPrompt = await buildRAGPrompt({ user: req.user, context, message });
