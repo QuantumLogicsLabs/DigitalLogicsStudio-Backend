@@ -1,5 +1,5 @@
 const { getGroqClient, GROQ_DEFAULTS } = require("../config/groq");
-const { buildSystemPrompt } = require("../prompts/systemPrompt");
+const { buildSystemPrompt, normalizeCourse } = require("../prompts/systemPrompt");
 const { retrieveContext } = require("../services/retrieval");
 
 function validateBody(req, res) {
