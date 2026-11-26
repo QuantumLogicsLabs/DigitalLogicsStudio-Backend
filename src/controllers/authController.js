@@ -175,7 +175,8 @@ async function loginUser(req, res, next) {
       ? await User.findOne({ email: normalizeEmail(email) }).select("+password")
       : null;
 
-    if (!user || !(await user.matchPassword(password))) {
+    const valid = user ? await user.matchPassword(password) : await compareWithDummy(password);
+    if (!valid) {
       throw createHttpError(401, "Invalid email or password.");
     }
 
