@@ -22,6 +22,19 @@ function toDateKey(date) {
   return new Date(date).toISOString().slice(0, 10);
 }
 
+// What the scheduled jobs need from each user. Never the avatar: it can be
+// megabytes, and the jobs scan every user.
+const JOB_USER_FIELDS = "_id name email createdAt notifications";
+
+/** One query for every candidate's progress (instead of one per user), keyed by user id. */
+async function loadProgressByUser(users, fields) {
+  if (!users.length) return new Map();
+  const docs = await UserProgress.find({ userId: { $in: users.map((u) => u._id) } })
+    .select(`userId ${fields}`)
+    .lean();
+  return new Map(docs.map((doc) => [String(doc.userId), doc]));
+}
+
 /** POST /api/auth/register calls this right after account creation. */
 async function sendWelcomeNotification(user) {
   if (user.notifications?.optedOut) return;
