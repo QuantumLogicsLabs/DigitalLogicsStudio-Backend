@@ -154,13 +154,16 @@ userProgressSchema.methods.pushRecentEvent = function (event) {
     if (this.recentEvents.length > 30) this.recentEvents = this.recentEvents.slice(0, 30);
 };
 
-/** Find an existing progress doc for a user, or create an empty one. */
-userProgressSchema.statics.findOrCreateForUser = async function (userId) {
-    let progress = await this.findOne({ userId });
-    if (!progress) {
-        progress = await this.create({ userId });
-    }
-    return progress;
+/**
+ * Find a user's progress doc, creating an empty one if needed — atomically,
+ * so a burst of first requests can't race to create two (a duplicate-key 500).
+ */
+userProgressSchema.statics.findOrCreateForUser = function (userId) {
+    return this.findOneAndUpdate(
+        { userId },
+        { $setOnInsert: { userId } },
+        { upsert: true, new: true, setDefaultsOnInsert: true },
+    );
 };
 
 module.exports = mongoose.model("UserProgress", userProgressSchema);
