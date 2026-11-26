@@ -9,7 +9,7 @@ function sanitizeSummary(doc) {
     name: doc.name,
     versionCount: doc.versionCount,
     updatedAt: doc.updatedAt,
-    lastSavedAt: doc.versions[0]?.time || null,
+    lastSavedAt: doc.lastSavedAt || null,
   };
 }
 
