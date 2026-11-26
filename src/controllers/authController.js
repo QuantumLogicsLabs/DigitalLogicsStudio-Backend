@@ -438,7 +438,7 @@ async function updateProfile(req, res, next) {
     res.status(200).json({
       success: true,
       message: "Profile updated.",
-      user: sanitizeUser(req.user),
+      user: sanitizeUser(req.user, avatarUrl),
     });
   } catch (error) {
     next(error);
