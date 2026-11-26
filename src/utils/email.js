@@ -45,7 +45,7 @@ async function sendPasswordResetOTP(toEmail, name, otp) {
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto;">
         <h2 style="color: #111;">Reset your password</h2>
-        <p>Hi ${name},</p>
+        <p>Hi ${escapeHtml(name)},</p>
         <p>Use the code below to reset your Digital Logics Studio password. This code expires in <strong>10 minutes</strong>.</p>
         <p style="font-size: 32px; font-weight: bold; letter-spacing: 8px; background: #f4f4f5; padding: 16px 24px; text-align: center; border-radius: 8px;">${otp}</p>
         <p style="color: #666; font-size: 13px;">If you didn't request this, you can safely ignore this email.</p>
