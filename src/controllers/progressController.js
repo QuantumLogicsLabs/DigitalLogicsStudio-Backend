@@ -301,7 +301,36 @@ async function recordAttempt(req, res, next) {
     const { title, tags, topicId, subject } = readProgressPayload(req.body);
     const dateKey = resolveDateKey(req.body);
 
-    await saveProgressDoc(progress, ["problemProgress", "activityLog", "recentEvents"]);
+    await updateProgress(
+      req,
+      (progress) => {
+        const entry = progress.getProblemProgress(problemId, subject);
+
+        // Read before attempts/openedAt change below: for a problem never
+        // attempted this is now, for an older record its original first attempt.
+        entry.firstAttemptAt = firstAttemptAtOf(entry) || new Date();
+        entry.attempts += 1;
+        entry.status = entry.status === "solved" ? "solved" : "attempted";
+        entry.openedAt = entry.openedAt || new Date();
+        entry.lastAttemptAt = new Date();
+        entry.title = title || entry.title;
+        entry.tags = tags.length ? tags : entry.tags;
+        entry.topicId = topicId || entry.topicId;
+        entry.subject = subject || entry.subject;
+
+        const day = progress.getActivityDay(dateKey);
+        day.attempts += 1;
+
+        progress.pushRecentEvent({
+          id: makeEventId("problem_attempted"),
+          type: "problem_attempted",
+          createdAt: new Date(),
+          problemId,
+          title: entry.title,
+        });
+      },
+      ["problemProgress", "activityLog", "recentEvents"],
+    );
 
     res.status(200).json({ success: true, message: "Attempt recorded." });
   } catch (error) {
