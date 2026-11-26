@@ -380,7 +380,7 @@ async function openTopic(req, res, next) {
     res.status(200).json({
       success: true,
       message: "Topic opened.",
-      topicProgress: entry,
+      topicProgress,
     });
   } catch (error) {
     next(error);
