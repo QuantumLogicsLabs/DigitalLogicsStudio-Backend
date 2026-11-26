@@ -30,7 +30,8 @@ function sanitizeFull(doc) {
 async function saveProject(req, res, next) {
   try {
     const { name, sheets } = req.body || {};
-    const trimmedName = String(name || "").trim().slice(0, 80);
+    if (typeof name !== "string") throw createHttpError(400, "A project name is required.");
+    const trimmedName = name.trim().slice(0, 80);
     if (!trimmedName) throw createHttpError(400, "A project name is required.");
     if (!Array.isArray(sheets) || sheets.length === 0) {
       throw createHttpError(400, "sheets must be a non-empty array.");
