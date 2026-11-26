@@ -95,7 +95,7 @@ function readProblemPayload(body = {}) {
     course,
     title: String(title).trim().slice(0, 120),
     difficulty,
-    tags: Array.isArray(tags) ? tags : [],
+    tags: Array.isArray(tags) ? tags.filter((t) => typeof t === "string") : [],
     topic: String(topic || ""),
     description: String(description || ""),
     truthTable,
