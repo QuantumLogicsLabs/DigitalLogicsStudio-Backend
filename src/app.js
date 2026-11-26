@@ -22,6 +22,7 @@ const { createHttpError } = require("./utils/httpError");
 dotenv.config();
 
 const app = express();
+app.disable("x-powered-by");
 
 // ─── Trust proxy (required on Vercel / behind load balancers) ────────────────
 app.set("trust proxy", 1);
@@ -48,6 +49,8 @@ app.use(
 app.use((req, res, next) => {
   res.setHeader("X-Robots-Tag", "noindex, nofollow");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
   next();
 });
 
