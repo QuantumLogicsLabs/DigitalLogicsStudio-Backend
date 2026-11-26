@@ -40,7 +40,7 @@ function getCookieOptions() {
 function generateToken(userId, sessionVersion = 0) {
   assertAuthConfig();
 
-  return jwt.sign({ userId }, process.env.JWT_SECRET, {
+  return jwt.sign({ userId, sv: sessionVersion }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN || "7d",
   });
 }
