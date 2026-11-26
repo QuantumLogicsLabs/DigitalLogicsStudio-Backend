@@ -1,6 +1,15 @@
 const { createHttpError } = require("../utils/httpError");
 const Problem = require("../models/Problem");
 
+/** Problem ids are positive integers; anything else can't match a problem. */
+function readProblemId(value) {
+  const id = Number(value);
+  if (!Number.isInteger(id) || id <= 0) throw createHttpError(404, "Problem not found.");
+  return id;
+}
+
+const isStringList = (value) => Array.isArray(value) && value.every((v) => typeof v === "string" && v.trim());
+
 function sanitizeProblem(doc) {
   return {
     id: doc.id,
