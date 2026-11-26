@@ -84,4 +84,3 @@ Reviewers should check:
 - API contract compatibility.
 - Database consistency.
 - Documentation updates for operational changes.
-
