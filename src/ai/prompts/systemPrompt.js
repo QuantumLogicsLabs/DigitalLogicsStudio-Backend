@@ -71,7 +71,7 @@ function describeTopic(slug, course = "DLS") {
 function buildDualCurriculumBlock() {
   const dld = CURRICULUM.map((t, i) => `${i + 1}. ${t.title} (${t.summary})`).join("\n");
   const coal = COAL_CURRICULUM.map((t, i) => `${i + 1}. ${t.title} (${t.summary})`).join("\n");
-  return `Digital Logic Design (DLS):\n${dld}\n\nCOAL / Computer Organization:\n${coal}`;
+  return `Digital Logic Design (DLD):\n${dld}\n\nCOAL / Computer Organization:\n${coal}`;
 }
 
 function buildSystemPrompt({ user, context = {} } = {}) {
