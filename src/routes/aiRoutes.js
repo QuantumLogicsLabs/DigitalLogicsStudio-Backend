@@ -63,12 +63,18 @@ const router = express.Router();
  *         content:
  *           application/json:
  *             schema:
- *               allOf:
- *                 - $ref: '#/components/schemas/SuccessResponse'
- *                 - type: object
- *                   properties:
- *                     response:
- *                       type: string
+ *               type: object
+ *               properties:
+ *                 reply:
+ *                   type: string
+ *                 model:
+ *                   type: string
+ *                 tokensUsed:
+ *                   type: integer
+ *                   nullable: true
+ *                 truncated:
+ *                   type: boolean
+ *                   description: True when the reply hit the max-token limit and was cut off.
  *       401:
  *         description: Unauthorized (AI auth missing or invalid)
  *       429:
