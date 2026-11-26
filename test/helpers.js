@@ -21,7 +21,9 @@ Object.assign(process.env, {
 });
 
 const mongoose = require("mongoose");
-const { MongoMemoryServer } = require("mongodb-memory-server");
+// The -core package has no install-time binary download (which would slow
+// every Vercel build); it fetches the pinned mongod on the first test run.
+const { MongoMemoryServer } = require("mongodb-memory-server-core");
 
 /** Password-reset codes "emailed" during the run, newest last. */
 const sentOtps = [];
