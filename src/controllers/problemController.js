@@ -158,7 +158,7 @@ async function createProblem(req, res, next) {
 
 async function updateProblem(req, res, next) {
   try {
-    const doc = await Problem.findOne({ id: Number(req.params.id) });
+    const doc = await Problem.findOne({ id: readProblemId(req.params.id) });
     if (!doc) throw createHttpError(404, "Problem not found.");
 
     const payload = readProblemPayload({ ...req.body, id: doc.id });
