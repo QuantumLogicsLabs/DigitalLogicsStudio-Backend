@@ -297,10 +297,9 @@ async function verifyResetOtp(req, res, next) {
       throw createHttpError(400, INVALID_OTP_MESSAGE);
     }
 
-    if (hashValue(otp) !== user.resetPassword.otpHash) {
-      user.resetPassword.otpAttempts += 1;
-      await user.save({ validateBeforeSave: false });
-      throw createHttpError(400, "Invalid or expired verification code.");
+    const otpHash = hashValue(otp.trim());
+    if (!hashesMatch(otpHash, user.resetPassword.otpHash)) {
+      throw createHttpError(400, INVALID_OTP_MESSAGE);
     }
 
     const resetToken = generateResetToken();
