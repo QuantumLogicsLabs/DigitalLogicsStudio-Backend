@@ -232,15 +232,18 @@ async function forgotPassword(req, res, next) {
     }
 
     const otp = generateOTP();
-
-    user.resetPassword = {
-      otpHash: hashValue(otp),
-      otpExpires: new Date(Date.now() + OTP_TTL_MS),
-      otpAttempts: 0,
-      tokenHash: null,
-      tokenExpires: null,
-    };
-    await user.save({ validateBeforeSave: false });
+    await User.updateOne(
+      { _id: user._id },
+      {
+        $set: {
+          "resetPassword.otpHash": hashValue(otp),
+          "resetPassword.otpExpires": new Date(Date.now() + OTP_TTL_MS),
+          "resetPassword.otpAttempts": 0,
+          "resetPassword.tokenHash": null,
+          "resetPassword.tokenExpires": null,
+        },
+      },
+    );
 
     try {
       await sendPasswordResetOTP(user.email, user.name, otp);
