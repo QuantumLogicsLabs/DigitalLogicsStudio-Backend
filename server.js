@@ -38,3 +38,4 @@ if (require.main === module && !process.env.VERCEL) {
     process.exitCode = 1;
   });
 }
+module.exports = handler;
