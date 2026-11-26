@@ -445,9 +445,9 @@ async function updateProfile(req, res, next) {
   }
 }
 
-// PATCH-equivalent for password, but while already logged in (as opposed
-// to forgotPassword's unauthenticated OTP flow). Implemented previously,
-// now mounted at PATCH /api/auth/change-password.
+// POST /api/auth/change-password, while logged in (as opposed to the
+// unauthenticated OTP reset flow). Signs out every other session and issues
+// this one a fresh cookie so it stays signed in.
 async function changePassword(req, res, next) {
   try {
     const { currentPassword, newPassword } = req.body;
