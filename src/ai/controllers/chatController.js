@@ -86,6 +86,21 @@ function validateBody(req, res) {
     return null;
   }
 
+  return {
+    message: message.trim(),
+    context: context && typeof context === "object" && !Array.isArray(context) ? context : {},
+    history: sanitizeHistory(history),
+  };
+}
+
+/**
+ * Shared request preparation for both endpoints. Sends the error response
+ * itself and returns null when the request can't proceed.
+ */
+async function prepareCompletion(req, res) {
+  const validated = validateBody(req, res);
+  if (!validated) return null;
+
   const groqClient = getGroqClient();
   if (!groqClient) {
     return res.status(503).json({
