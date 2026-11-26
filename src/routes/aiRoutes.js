@@ -88,7 +88,7 @@ router.post("/chat", requireAiAuth, aiChatRateLimiter, handleChat);
  *   post:
  *     summary: Stream a message response from the AI
  *     tags: [AI Chat]
- *     description: Sends a prompt to the AI and streams the response back chunk-by-chunk using Server-Sent Events (SSE) or chunked transfer encoding.
+ *     description: Same request as /api/ai/chat, but streams the reply as Server-Sent Events — `data: {"token": "..."}` chunks, then `data: {"done": true, "truncated": false}`, or `data: {"error": "..."}` on failure.
  *     requestBody:
  *       required: true
  *       content:
