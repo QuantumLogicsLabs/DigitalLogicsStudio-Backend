@@ -196,9 +196,11 @@ async function handleChatStream(req, res) {
       if (choice?.finish_reason) finishReason = choice.finish_reason;
     }
 
-    if (!closed) {
-      sendEvent({ done: true });
-      res.end();
+    if (clientGone) return;
+    if (!sentAnyToken) {
+      sendEvent({ error: EMPTY_REPLY_ERROR });
+    } else {
+      sendEvent({ done: true, truncated: finishReason === "length" });
     }
   } catch (err) {
     console.error("[ai.handleChatStream] Groq stream failed:", err?.message || err);
