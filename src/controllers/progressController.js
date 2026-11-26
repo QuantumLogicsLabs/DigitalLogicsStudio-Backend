@@ -398,8 +398,6 @@ async function toggleSubtopic(req, res, next) {
     const { title, totalSubtopics, subject } = readProgressPayload(req.body);
     const equivalentSubtopicIds = readEquivalentIds(req.body?.equivalentSubtopicIds);
     const dateKey = resolveDateKey(req.body);
-    const progress = req.progress;
-    const entry = progress.getTopicProgress(topicId, subject);
 
     entry.title = title || entry.title;
     if (totalSubtopics !== undefined) entry.totalSubtopics = Number(totalSubtopics);
