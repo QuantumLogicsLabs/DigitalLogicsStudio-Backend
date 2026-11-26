@@ -302,6 +302,7 @@ async function verifyResetOtp(req, res, next) {
       throw createHttpError(400, INVALID_OTP_MESSAGE);
     }
 
+    // Consume the code exactly once, even if two correct guesses race.
     const resetToken = generateResetToken();
     user.resetPassword = {
       otpHash: null,
