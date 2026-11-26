@@ -13,9 +13,12 @@ async function requireAiAuth(req, res, next) {
     }
     return res.status(401).json({ error: "Authentication required. Please log in to use DLS Mentor." });
   }
-
-  if (!process.env.JWT_SECRET) {
-    return res.status(500).json({ error: "Server misconfiguration: missing JWT secret." });
+  if (!process.env.JWT_SECRET) return res.status(500).json({ error: "Server authentication unavailable." });
+  let decoded;
+  try {
+    decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
+  } catch {
+    return res.status(401).json({ error: "Invalid or expired authentication token." });
   }
 
   jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
