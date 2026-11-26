@@ -30,5 +30,4 @@ async function requireAiAuth(req, res, next) {
     return next();
   } catch (error) { return next(error); }
 }
-
 module.exports = { requireAiAuth };
