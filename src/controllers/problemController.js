@@ -99,7 +99,7 @@ function readProblemPayload(body = {}) {
     topic: String(topic || ""),
     description: String(description || ""),
     truthTable,
-    equations: Array.isArray(equations) ? equations : [],
+    equations: Array.isArray(equations) ? equations.filter((e) => typeof e === "string") : [],
     hint: String(hint || ""),
     inputs,
     outputs,
