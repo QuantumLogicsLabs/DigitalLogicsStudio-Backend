@@ -21,7 +21,9 @@ function internalAuth(req, res, next) {
   const bearerToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
   const provided = bearerToken || req.headers["x-cron-secret"] || "";
 
-  if (provided !== expected) {
+  // Compared as digests so the check takes the same time whatever was sent.
+  const digest = (value) => crypto.createHash("sha256").update(String(value)).digest();
+  if (!provided || !crypto.timingSafeEqual(digest(provided), digest(expected))) {
     return next(createHttpError(401, "Unauthorized."));
   }
 
