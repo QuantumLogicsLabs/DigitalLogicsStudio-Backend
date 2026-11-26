@@ -143,7 +143,7 @@ const resetEmailLimiter = rateLimit({
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.post("/register", registerUser);
+router.post("/register", registerLimiter, registerUser);
 
 /**
  * @swagger
