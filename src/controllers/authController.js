@@ -266,11 +266,9 @@ const OTP_FIELDS = "+resetPassword.otpHash +resetPassword.otpExpires +resetPassw
 
 async function verifyResetOtp(req, res, next) {
   try {
-    const { email, otp } = req.body;
-
-    if (!email || !otp) {
-      throw createHttpError(400, "Email and verification code are required.");
-    }
+    const { email, otp } = req.body || {};
+    requireString(email, "Email and verification code are required.");
+    requireString(otp, "Email and verification code are required.");
 
     const normalizedEmail = normalizeEmail(email);
     const user = await User.findOne({ email: normalizedEmail }).select(
