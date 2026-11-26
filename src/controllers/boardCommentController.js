@@ -1,5 +1,13 @@
 const { createHttpError } = require("../utils/httpError");
 const BoardComment = require("../models/BoardComment");
+const User = require("../models/User");
+
+// A board shows at most the latest 200 comments.
+const MAX_LISTED_COMMENTS = 200;
+// Avatars are stored as data URLs of up to ~7MB and repeat on every comment
+// by that author, so a single board could reach tens of megabytes. Photos
+// above this size are left out of comment lists (the UI shows initials).
+const MAX_INLINE_AVATAR_CHARS = 256 * 1024;
 
 function readBoardKey(value) {
   const boardKey = String(value || "").trim();
