@@ -3,6 +3,8 @@ const app = require("./src/app");
 const connectDB = require("./src/config/db");
 const mongoose = require("mongoose");
 const { startLocalScheduler } = require("./src/services/scheduler");
+const { errorHandler } = require("./src/middleware/errorMiddleware");
+const { createHttpError } = require("./src/utils/httpError");
 
 const PORT = process.env.PORT || 5000;
 
