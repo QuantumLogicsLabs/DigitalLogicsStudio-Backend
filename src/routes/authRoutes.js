@@ -39,6 +39,52 @@ const otpVerifyLimiter = rateLimit({
   },
 });
 
+const emailKey = (req) =>
+  typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+
+// Password guessing against one account from one address: 10 failed logins
+// per 15 minutes. Keyed by IP + email so a shared IP (school network, proxy)
+// doesn't lock out everyone, and an attacker can't lock out the real user
+// from elsewhere. Successful logins don't count.
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => `${req.ip}|${emailKey(req)}`,
+  message: {
+    success: false,
+    message: "Too many failed login attempts. Please wait 15 minutes and try again.",
+  },
+});
+
+// Bulk account creation from one address.
+const registerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: Number(process.env.REGISTER_RATE_LIMIT_MAX) || 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many sign-ups from this network. Please try again later.",
+  },
+});
+
+// Reset-code emails to one address, whoever asks: stops someone flooding a
+// victim's inbox with codes.
+const resetEmailLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => `reset|${emailKey(req) || req.ip}`,
+  message: {
+    success: false,
+    message: "Too many reset codes requested for this email. Please try again later.",
+  },
+});
+
 /**
  * @swagger
  * tags:
