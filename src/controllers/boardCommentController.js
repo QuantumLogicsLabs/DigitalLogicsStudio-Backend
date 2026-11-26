@@ -10,7 +10,7 @@ const MAX_LISTED_COMMENTS = 200;
 const MAX_INLINE_AVATAR_CHARS = 256 * 1024;
 
 function readBoardKey(value) {
-  const boardKey = String(value || "").trim();
+  const boardKey = typeof value === "string" ? value.trim() : "";
   if (!boardKey || boardKey.length > 200) {
     throw createHttpError(400, "A valid board key is required.");
   }
