@@ -499,7 +499,10 @@ async function deleteAccount(req, res, next) {
     await Promise.all([
       UserProgress.deleteOne({ userId: user._id }),
       EmailQueue.deleteMany({ userId: user._id }),
-      user.deleteOne(),
+      SavedCircuit.deleteMany({ userId: user._id }),
+      CustomComponent.deleteMany({ userId: user._id }),
+      SavedProject.deleteMany({ userId: user._id }),
+      BoardComment.deleteMany({ authorId: user._id }),
     ]);
 
     clearAuthCookie(res);
