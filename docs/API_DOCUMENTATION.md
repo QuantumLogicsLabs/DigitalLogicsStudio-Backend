@@ -569,8 +569,11 @@ hit `GROQ_MAX_TOKENS`. `503` if `GROQ_API_KEY` isn't configured.
 
 ### `POST /api/ai/chat/stream`
 
-Same body as `/chat`, but streams the reply as Server-Sent Events
-(`data: {"token": "..."}` chunks, ending with `data: {"done": true}`).
+Same body as `/chat`, but streams the reply as Server-Sent Events:
+`data: {"token": "..."}` chunks, then `data: {"done": true, "truncated": false}`, or
+`data: {"error": "..."}` if generation fails mid-stream. The response sets
+`Cache-Control: no-transform` so the global `compression()` middleware doesn't buffer
+it. If the client disconnects, the upstream Groq request is aborted.
 
 ### `POST /api/ai/hint`
 
