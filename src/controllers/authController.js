@@ -129,11 +129,8 @@ async function registerUser(req, res, next) {
       throw createHttpError(400, "Name must be between 2 and 60 characters long.");
     }
 
-    if (name.trim().length < 2) {
-      throw createHttpError(400, "Name must be at least 2 characters long.");
-    }
-
-    if (!validateEmail(email)) {
+    const normalizedEmail = normalizeEmail(email);
+    if (!validateEmail(normalizedEmail)) {
       throw createHttpError(400, "Please provide a valid email address.");
     }
 
