@@ -422,7 +422,7 @@ router.delete("/account", protect, deleteAccount);
  *       400:
  *         description: Invalid email
  */
-router.post("/forgot-password", otpRequestLimiter, forgotPassword);
+router.post("/forgot-password", otpRequestLimiter, resetEmailLimiter, forgotPassword);
 
 /**
  * @swagger
