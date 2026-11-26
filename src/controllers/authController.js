@@ -124,8 +124,9 @@ async function registerUser(req, res, next) {
     requireString(email, "Name, email, and password are required.");
     requireString(password, "Name, email, and password are required.");
 
-    if (!name || !email || !password) {
-      throw createHttpError(400, "Name, email, and password are required.");
+    const trimmedName = name.trim();
+    if (trimmedName.length < 2 || trimmedName.length > 60) {
+      throw createHttpError(400, "Name must be between 2 and 60 characters long.");
     }
 
     if (name.trim().length < 2) {
