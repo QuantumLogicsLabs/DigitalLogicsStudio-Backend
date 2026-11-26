@@ -38,17 +38,14 @@ async function saveProject(req, res, next) {
 
     const newVersion = { sheets, time: Date.now() };
 
-    let doc = await SavedProject.findOwnedByName(trimmedName, req.user._id);
-    if (doc) {
-      doc.versions = [newVersion, ...doc.versions].slice(0, MAX_VERSIONS);
-      await doc.save();
-    } else {
-      doc = await SavedProject.create({
-        userId: req.user._id,
-        name: trimmedName,
-        versions: [newVersion],
-      });
-    }
+    // One atomic upsert: prepend the version (keeping the newest
+    // MAX_VERSIONS) or create the project. Read-then-write here lost versions
+    // and hit duplicate-key errors when two saves of one name overlapped.
+    const doc = await SavedProject.findOneAndUpdate(
+      { userId: req.user._id, name: trimmedName },
+      { $push: { versions: { $each: [newVersion], $position: 0, $slice: MAX_VERSIONS } } },
+      { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true },
+    );
 
     res.status(200).json({ success: true, message: "Project saved.", project: sanitizeFull(doc) });
   } catch (error) {
