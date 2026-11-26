@@ -427,7 +427,26 @@ async function toggleSubtopic(req, res, next) {
         entry.completedSubtopics = Array.from(completed);
         entry.subtopicReadDays = readDays;
 
-    await saveProgressDoc(progress, ["topicProgress", "activityLog", "recentEvents"]);
+        const wasCompleted = entry.status === "completed";
+        refreshTopicCompletion(entry);
+
+        if (!wasCompleted && entry.status === "completed") {
+          entry.completedAt = new Date();
+          const day = progress.getActivityDay(dateKey);
+          day.topicsCompleted += 1;
+
+          progress.pushRecentEvent({
+            id: makeEventId("topic_completed"),
+            type: "topic_completed",
+            createdAt: new Date(),
+            topicId,
+            title: entry.title,
+          });
+        }
+        return entry;
+      },
+      ["topicProgress", "activityLog", "recentEvents"],
+    );
 
     res.status(200).json({
       success: true,
