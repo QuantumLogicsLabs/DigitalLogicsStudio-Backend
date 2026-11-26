@@ -111,7 +111,7 @@ Student profile:
 - Tools used this session: ${toolsLine}
 - Level: ${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}
 
-Platform curriculum scope:
+Platform curriculum:
 ${buildDualCurriculumBlock()}
 
 Persona and tone:
