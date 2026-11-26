@@ -86,7 +86,7 @@ function buildWelcomeEmail(user) {
 function buildMilestoneEmail(user, milestone) {
   const subject = `You've solved ${milestone} problems`;
   const html = baseLayout(
-    `Nice work, ${user.name} 🎉`,
+    `Nice work, ${escapeHtml(user.name)} 🎉`,
     `<p>You've just crossed <strong>${milestone} solved problems</strong> on Digital Logics Studio.</p>
      <p>Keep the streak going — there's always another topic to explore.</p>`,
   );
