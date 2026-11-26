@@ -168,7 +168,15 @@ Production uses `sameSite: "none"` because the frontend and backend may be deplo
   user's `sessionVersion` (`sv`), which the password change increments. The session that
   changed the password gets a fresh cookie.
 - The forgot-password endpoint returns an identical response whether or not the email
-  exists, and OTP verification is capped at 5 attempts before requiring a new code.
+  exists, and OTP verification is capped at 5 attempts before requiring a new code. The
+  attempt is counted atomically before the code is checked, so parallel guesses can't
+  exceed the cap.
+- Rate limits: login 10 failed attempts per 15 minutes per IP + email; register 20 per
+  hour per IP; reset codes 5 per 15 minutes per IP and 5 per hour per email; code
+  verification/reset 15 per 15 minutes per IP.
+- Requests from browser origins outside the CORS allowlist are refused with `403` before
+  any route runs. With the `SameSite=None` cookie this is what stops cross-site form
+  posts (CSRF) — keep it that way if CORS changes.
 - `change-password` and `delete-account` both re-verify the current password
   server-side even though the request is already authenticated — a valid session cookie
   alone isn't treated as sufficient proof of intent for these two actions.
