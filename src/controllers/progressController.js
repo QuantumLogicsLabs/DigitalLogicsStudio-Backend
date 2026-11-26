@@ -11,6 +11,17 @@ const toDateKey = (date = new Date()) =>
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+// Input limits. Everything here lands in one document per user.
+const MAX_ID_LENGTH = 120;
+const MAX_TITLE_LENGTH = 200;
+const MAX_TAGS = 20;
+const MAX_TAG_LENGTH = 50;
+const MAX_SUBTOPICS = 1000;
+const MAX_EQUIVALENT_IDS = 20;
+
+// Concurrent edits to one progress document are retried on fresh data.
+const MAX_SAVE_ATTEMPTS = 8;
+
 /**
  * Day an action is logged under. The client sends its local calendar day so
  * activity lands on the day the user actually saw; it is only trusted when it
