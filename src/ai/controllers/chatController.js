@@ -204,6 +204,7 @@ async function handleChatStream(req, res) {
     }
     res.end();
   } catch (err) {
+    if (clientGone) return; // the client stopped the answer; aborting upstream is expected
     console.error("[ai.handleChatStream] Groq stream failed:", err?.message || err);
     if (!closed) {
       sendEvent({ error: "The AI assistant is temporarily unavailable. Please try again shortly." });
