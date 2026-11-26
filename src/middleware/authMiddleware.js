@@ -3,15 +3,9 @@ const User = require("../models/User");
 const { createHttpError } = require("../utils/httpError");
 
 // Only the fields actually needed for auth checks + the lightweight
-// legacy solvedProblems array. Progress detail lives in UserProgress now,
-// so this query no longer pulls it in on every request.
-//
-// FIX: "notifications" was missing here — that's the field the milestone
-// checker and the /auth/notifications toggle both depend on, so every
-// req.user built by this middleware previously had `notifications ===
-// undefined`. checkMilestones() and sanitizeUser()'s emailNotificationsOptedOut
-// silently did nothing/returned false because of this.
-const AUTH_SELECT_FIELDS = "_id name email createdAt solvedProblems notifications role";
+// legacy solvedProblems array. Progress detail lives in UserProgress, and the
+// (potentially large) avatar is loaded only by the endpoints that return it.
+const AUTH_SELECT_FIELDS = "_id name email createdAt solvedProblems notifications role sessionVersion";
 
 async function protect(req, res, next) {
   try {
