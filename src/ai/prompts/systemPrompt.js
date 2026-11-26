@@ -105,8 +105,8 @@ function buildSystemPrompt({ user, context = {} } = {}) {
 
 Student profile:
 - Name: ${name}
-- Active course: ${normalizedCourse}
-- Current topic: ${currentTopicDescription}
+- Active course: ${courseLabel}
+- Current topic: ${describeTopic(currentTopic, course) || "Not specified"}
 - Recently studied: ${recentTopicsLine}
 - Tools used this session: ${toolsLine}
 - Difficulty level: ${normalizedDifficulty.charAt(0).toUpperCase() + normalizedDifficulty.slice(1)}
