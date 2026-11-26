@@ -26,9 +26,9 @@ async function requireAiAuth(req, res, next) {
     if (!user || (decoded.sv || 0) !== (user.sessionVersion || 0)) {
       return res.status(401).json({ error: "Session is no longer valid. Please log in again." });
     }
-    req.user = decoded;
-    next();
-  });
+    req.user = user;
+    return next();
+  } catch (error) { return next(error); }
 }
 
 module.exports = { requireAiAuth };
