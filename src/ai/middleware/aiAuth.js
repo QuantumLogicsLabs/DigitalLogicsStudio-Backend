@@ -20,14 +20,11 @@ async function requireAiAuth(req, res, next) {
   } catch {
     return res.status(401).json({ error: "Invalid or expired authentication token." });
   }
-
-  jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
-    if (err) {
-      const message =
-        err.name === "TokenExpiredError"
-          ? "Session expired. Please log in again."
-          : "Invalid authentication token.";
-      return res.status(401).json({ error: message });
+  if (!mongoose.isObjectIdOrHexString(decoded?.userId)) return res.status(401).json({ error: "Invalid authentication token." });
+  try {
+    const user = await User.findById(decoded.userId).select("_id name role sessionVersion");
+    if (!user || (decoded.sv || 0) !== (user.sessionVersion || 0)) {
+      return res.status(401).json({ error: "Session is no longer valid. Please log in again." });
     }
     req.user = decoded;
     next();
