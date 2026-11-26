@@ -422,13 +422,7 @@ async function updateProfile(req, res, next) {
       if (avatarDataUrl === null) {
         req.user.avatarUrl = null;
       } else {
-        const isDataUrl =
-          typeof avatarDataUrl === "string" && avatarDataUrl.startsWith("data:image/");
-
-        if (!isDataUrl) {
-          throw createHttpError(400, "avatarDataUrl must be a base64 image data URL.");
-        }
-        if (avatarDataUrl.length > MAX_AVATAR_DATA_URL_LENGTH) {
+        if (typeof avatarDataUrl !== "string" || avatarDataUrl.length > MAX_AVATAR_DATA_URL_LENGTH) {
           throw createHttpError(400, "Image is too large. Please choose a smaller photo.");
         }
         req.user.avatarUrl = avatarDataUrl;
