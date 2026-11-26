@@ -82,4 +82,3 @@ Then test in browser:
 - Add structured request logging before high-traffic launch.
 - Add rate limiting before opening public registration broadly.
 - Add automated integration tests for auth and progress before strict production SLAs.
-
