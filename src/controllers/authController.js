@@ -484,7 +484,7 @@ async function changePassword(req, res, next) {
 // it owns. Requires the current password as confirmation.
 async function deleteAccount(req, res, next) {
   try {
-    const { password } = req.body;
+    const { password } = req.body || {};
 
     if (!password) {
       throw createHttpError(400, "Please confirm your password to delete your account.");
