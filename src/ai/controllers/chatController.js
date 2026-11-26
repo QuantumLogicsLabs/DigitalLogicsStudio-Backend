@@ -183,6 +183,8 @@ async function handleChatStream(req, res) {
       { signal: upstream.signal },
     );
 
+    let finishReason = null;
+    let sentAnyToken = false;
     for await (const chunk of stream) {
       if (closed) break;
       const token = chunk?.choices?.[0]?.delta?.content;
