@@ -353,6 +353,8 @@ async function resetPassword(req, res, next) {
       throw createHttpError(400, "Invalid or expired reset session. Please start again.");
     }
 
+    // Setting the password bumps sessionVersion (models/User.js), which
+    // signs out every existing session.
     user.password = password;
     user.resetPassword = {
       otpHash: null,
