@@ -13,6 +13,35 @@ const router = express.Router();
  * tags:
  *   name: AI Chat
  *   description: Endpoints for interacting with the AI assistant
+ * components:
+ *   schemas:
+ *     AiChatRequest:
+ *       type: object
+ *       required: [message]
+ *       properties:
+ *         message:
+ *           type: string
+ *           maxLength: 4000
+ *           example: "Explain how a half adder works."
+ *         context:
+ *           type: object
+ *           description: Learner context used to personalise the system prompt.
+ *           properties:
+ *             name: { type: string }
+ *             currentCourse: { type: string, enum: [DLS, COAL] }
+ *             currentTopic: { type: string, example: "arithmetic-circuits" }
+ *             recentTopics: { type: array, items: { type: string } }
+ *             toolsUsed: { type: array, items: { type: string } }
+ *             difficulty: { type: string, enum: [beginner, intermediate, advanced] }
+ *         history:
+ *           type: array
+ *           description: Earlier turns of this conversation, oldest first. The server keeps at most the last 12.
+ *           items:
+ *             type: object
+ *             required: [role, content]
+ *             properties:
+ *               role: { type: string, enum: [user, assistant] }
+ *               content: { type: string }
  */
 
 /**

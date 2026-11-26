@@ -82,4 +82,4 @@ async function retrieveContext(query, { course } = {}) {
   }
 }
 
-module.exports = { retrieveContext };
+module.exports = { retrieveContext, describeSource };
