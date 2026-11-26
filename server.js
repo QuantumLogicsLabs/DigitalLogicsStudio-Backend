@@ -28,50 +28,13 @@ async function handler(req, res) {
 }
 if (require.main === module && !process.env.VERCEL) {
   (async () => {
-    try {
-      validateEnvironment();
-      await connectDB();
-      app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
-      startLocalScheduler();
-    } catch (err) {
-      console.error("Failed to start server:", err.message);
-      process.exit(1);
-    }
-  })();
-
-  module.exports = app;
-} else {
-  // ── Vercel serverless ────────────────────────────────────────────────────
-  // CORS FIX: OPTIONS preflight requests must be answered immediately —
-  // before connectDB() is called. Previously every preflight triggered a DB
-  // connection attempt which errored/timed-out before CORS headers were sent,
-  // so the browser saw no Access-Control-Allow-Origin and blocked the request.
-  validateEnvironment();
-
-  const mongoose = require("mongoose");
-  let connecting = null;
-
-  // Connects lazily, shares one attempt between concurrent requests, and
-  // tries again on a later request if the database was unreachable — rather
-  // than marking a warm instance "ready" after a failed attempt and serving
-  // database errors until the next cold start.
-  const ensureDatabase = () => {
-    if (mongoose.connection.readyState === 1) return Promise.resolve();
-    if (!connecting) {
-      connecting = connectDB().finally(() => {
-        connecting = null;
-      });
-    }
-    return connecting;
-  };
-
-  module.exports = async (req, res) => {
-    // Answer preflight immediately — no DB needed
-    if (req.method === "OPTIONS") {
-      return app(req, res);
-    }
-
+    validateEnvironment();
     await ensureDatabase();
-    app(req, res);
-  };
+    const port = Number(process.env.PORT || 5000);
+    app.listen(port, () => console.log(`Server running on port ${port}`));
+    startLocalScheduler();
+  })().catch(error => {
+    console.error("Failed to start server:", error.message);
+    process.exitCode = 1;
+  });
 }
