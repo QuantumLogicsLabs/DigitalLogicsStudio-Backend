@@ -248,8 +248,10 @@ async function forgotPassword(req, res, next) {
     try {
       await sendPasswordResetOTP(user.email, user.name, otp);
     } catch (emailError) {
-      user.resetPassword = { otpHash: null, otpExpires: null, otpAttempts: 0 };
-      await user.save({ validateBeforeSave: false });
+      await User.updateOne(
+        { _id: user._id },
+        { $set: { "resetPassword.otpHash": null, "resetPassword.otpExpires": null, "resetPassword.otpAttempts": 0 } },
+      );
       throw createHttpError(502, "Failed to send verification email. Please try again.");
     }
 
