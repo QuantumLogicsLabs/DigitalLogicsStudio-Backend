@@ -144,9 +144,7 @@ async function handleChat(req, res) {
     });
   } catch (err) {
     console.error("[ai.handleChat] Groq request failed:", err?.message || err);
-    return res.status(503).json({
-      error: "The AI assistant is temporarily unavailable. Please try again shortly.",
-    });
+    return res.status(503).json({ error: UNAVAILABLE_ERROR });
   }
 }
 
