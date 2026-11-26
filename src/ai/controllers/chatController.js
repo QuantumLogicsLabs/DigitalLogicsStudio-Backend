@@ -186,9 +186,14 @@ async function handleChatStream(req, res) {
     let finishReason = null;
     let sentAnyToken = false;
     for await (const chunk of stream) {
-      if (closed) break;
-      const token = chunk?.choices?.[0]?.delta?.content;
-      if (token) sendEvent({ token });
+      if (clientGone) break;
+      const choice = chunk?.choices?.[0];
+      const token = choice?.delta?.content;
+      if (token) {
+        sentAnyToken = true;
+        sendEvent({ token });
+      }
+      if (choice?.finish_reason) finishReason = choice.finish_reason;
     }
 
     if (!closed) {
