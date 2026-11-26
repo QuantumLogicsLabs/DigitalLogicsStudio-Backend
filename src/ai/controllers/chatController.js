@@ -103,10 +103,8 @@ async function prepareCompletion(req, res) {
 
   const groqClient = getGroqClient();
   if (!groqClient) {
-    return res.status(503).json({
-      error:
-        "AI assistant is not configured. Add GROQ_API_KEY to the backend Vercel project (Production), then redeploy.",
-    });
+    res.status(503).json({ error: NOT_CONFIGURED_ERROR });
+    return null;
   }
 
   try {
