@@ -220,7 +220,7 @@ async function forgotPassword(req, res, next) {
   try {
     const { email } = req.body || {};
 
-    if (!email || !validateEmail(email)) {
+    if (typeof email !== "string" || !validateEmail(normalizeEmail(email))) {
       throw createHttpError(400, "Please provide a valid email address.");
     }
 
