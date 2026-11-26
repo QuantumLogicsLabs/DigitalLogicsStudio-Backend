@@ -50,7 +50,7 @@ const router = express.Router();
  *   post:
  *     summary: Send a message to the AI
  *     tags: [AI Chat]
- *     description: Sends a single prompt to the AI and returns the full generated response. Requires AI authentication.
+ *     description: Sends a message (plus optional learner context and recent conversation turns) to BoolMentor and returns the full reply. Requires AI authentication.
  *     requestBody:
  *       required: true
  *       content:
