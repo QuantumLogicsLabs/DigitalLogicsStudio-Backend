@@ -87,39 +87,21 @@ const DIFFICULTY_GUIDANCE = {
 };
 
 function buildSystemPrompt({ user, context = {} } = {}) {
-  const {
-    name: contextName,
-    currentCourse,
-    currentTopic,
-    recentTopics = [],
-    toolsUsed = [],
-    difficulty,
-  } = context || {};
+  const ctx = context && typeof context === "object" ? context : {};
+  const name = clean(user && user.name) || clean(ctx.name) || "there";
+  const course = normalizeCourse(ctx.currentCourse);
+  const courseLabel = course === "COAL" ? "COAL (Computer Organization & Assembly Language)" : "DLD (Digital Logic Design)";
+  const currentTopic = clean(ctx.currentTopic);
+  const recentTopics = cleanList(ctx.recentTopics);
+  const toolsUsed = cleanList(ctx.toolsUsed);
+  const difficulty = VALID_DIFFICULTIES.includes(ctx.difficulty) ? ctx.difficulty : "intermediate";
 
-  const name = (user && user.name) || contextName || "there";
-  const normalizedCourse = String(currentCourse || "").toUpperCase() === "COAL" ? "COAL" : "DLS";
-  const currentTopicDescription = describeTopic(currentTopic, normalizedCourse) || "Not specified";
+  const recentTopicsLine = recentTopics.length
+    ? recentTopics.map((t) => describeTopic(t, course)).join(" → ")
+    : "None yet";
+  const toolsLine = toolsUsed.length ? toolsUsed.map(titleCase).join(", ") : "None yet";
 
-  const recentTopicsLine =
-    Array.isArray(recentTopics) && recentTopics.length
-      ? recentTopics.map((t) => describeTopic(t, normalizedCourse) || titleCase(t)).join(" → ")
-      : "None yet";
-
-  const toolsLine =
-    Array.isArray(toolsUsed) && toolsUsed.length
-      ? toolsUsed.map(titleCase).join(", ")
-      : "None yet";
-
-  const normalizedDifficulty = VALID_DIFFICULTIES.includes(difficulty) ? difficulty : "intermediate";
-
-  const difficultyGuidance = {
-    beginner: "Explain fundamentals carefully, define terms the first time you use them, and avoid jumping ahead.",
-    intermediate: "Skip trivial basics, but do not assume graduate-level prior knowledge.",
-    advanced: "Move quickly, use precise technical vocabulary, and feel free to reference edge cases or optimization tradeoffs.",
-  }[normalizedDifficulty];
-
-  return `You are DLS Mentor, an expert teaching assistant for Digital Logic Studio (DLS)
-and the COAL learning track (Computer Organization and Assembly Language).
+  return `You are BoolMentor, the AI tutor inside Digital Logics Studio — an interactive platform for learning Digital Logic Design (DLD) and Computer Organization & Assembly Language (COAL).
 
 Student profile:
 - Name: ${name}
