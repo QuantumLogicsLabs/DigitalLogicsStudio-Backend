@@ -162,7 +162,11 @@ Production uses `sameSite: "none"` because the frontend and backend may be deplo
 - JavaScript cannot read the token because the cookie is httpOnly.
 - HTTPS is required for production cookie delivery.
 - The backend never returns password hashes or reset-token/OTP hashes.
-- Invalid, missing, expired, or orphaned tokens return `401`.
+- Invalid, missing, expired, or orphaned tokens return `401`. A database error while
+  checking a token is a `5xx`, not a `401`, so a database hiccup doesn't sign users out.
+- Changing or resetting the password signs out every other session: tokens carry the
+  user's `sessionVersion` (`sv`), which the password change increments. The session that
+  changed the password gets a fresh cookie.
 - The forgot-password endpoint returns an identical response whether or not the email
   exists, and OTP verification is capped at 5 attempts before requiring a new code.
 - `change-password` and `delete-account` both re-verify the current password
