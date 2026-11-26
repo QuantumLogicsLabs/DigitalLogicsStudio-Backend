@@ -21,4 +21,14 @@ CustomComponentSchema.statics.findOwnedById = function (id, userId) {
   return this.findOne({ _id: id, userId });
 };
 
+/** Applies `update` to the user's component; null if it isn't theirs. Schema validators still run. */
+CustomComponentSchema.statics.updateOwnedById = function (id, userId, update) {
+  return this.findOneAndUpdate({ _id: id, userId }, { $set: update }, { new: true, runValidators: true });
+};
+
+/** Deletes the user's component and returns it; null if it isn't theirs. */
+CustomComponentSchema.statics.deleteOwnedById = function (id, userId) {
+  return this.findOneAndDelete({ _id: id, userId });
+};
+
 module.exports = mongoose.model("CustomComponent", CustomComponentSchema);
