@@ -560,8 +560,12 @@ unauthenticated) via `aiChatRateLimiter`.
 
 ### `POST /api/ai/chat`
 
-Body: `{ "message": string, "context"?: object }`. Returns the full generated reply in
-one response. `503` if `GROQ_API_KEY` isn't configured.
+Body: `{ "message": string, "context"?: object, "history"?: [{ "role": "user" | "assistant", "content": string }] }`.
+`history` carries the earlier turns of the conversation (oldest first) so follow-up
+questions work; the server keeps the last 12 turns within a 12,000-character budget.
+Short follow-ups are combined with the previous question for textbook retrieval.
+Returns `{ reply, model, tokensUsed, truncated }` — `truncated` is `true` when the reply
+hit `GROQ_MAX_TOKENS`. `503` if `GROQ_API_KEY` isn't configured.
 
 ### `POST /api/ai/chat/stream`
 
