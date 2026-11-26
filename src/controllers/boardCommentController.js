@@ -24,6 +24,10 @@ function readCommentText(value) {
   return text;
 }
 
+function inlineAvatar(avatarUrl) {
+  return typeof avatarUrl === "string" && avatarUrl.length <= MAX_INLINE_AVATAR_CHARS ? avatarUrl : null;
+}
+
 function sanitizeComment(doc, userId) {
   const author = doc.authorId || {};
   return {
