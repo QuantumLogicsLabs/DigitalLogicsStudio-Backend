@@ -50,7 +50,7 @@ function errorHandler(error, req, res, next) {
     console.error(`[error] ${req.method} ${req.originalUrl} → ${status}:`, error);
   }
 
-  res.status(statusCode).json({
+  res.status(status).json({
     success: false,
     message,
     ...(process.env.NODE_ENV !== "production" && { stack: error.stack }),
