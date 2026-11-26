@@ -62,17 +62,20 @@ async function retrieveContext(query, { course } = {}) {
       RETRIEVAL_TIMEOUT_MS,
     );
 
-    const contextChunks = matches
-      .filter((match) => match._score > 0.5)
-      .map((match, i) => {
-        const source = match.fields?.source || "Unknown source";
-        const chapter = match.fields?.chapter || "";
-        const text = match.fields?.text || "";
-        const label = chapter ? `${source} — ${chapter}` : source;
-        return `[${i + 1}] ${label}:\n${text}`;
-      });
+    const hits = (results?.result?.hits || [])
+      .filter((hit) => hit._score > MIN_SCORE && hit.fields?.text)
+      .map((hit) => ({
+        ...hit,
+        rank: hit._score + (course && courseOf(hit.fields.source) === course ? COURSE_BOOST : 0),
+      }))
+      .sort((a, b) => b.rank - a.rank)
+      .slice(0, TOP_K);
 
-    return contextChunks.length ? contextChunks.join("\n\n") : null;
+    if (!hits.length) return null;
+
+    return hits
+      .map((hit, i) => `[${i + 1}] ${describeSource(hit.fields.source)}:\n${hit.fields.text}`)
+      .join("\n\n");
   } catch (err) {
     console.error("[ai.retrieval] Pinecone search failed:", err?.message || err);
     return null;
