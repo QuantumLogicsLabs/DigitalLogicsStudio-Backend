@@ -45,8 +45,8 @@ function summarizeCircuit(doc) {
   return {
     id: doc._id,
     name: doc.name,
-    wireCount: doc.wires?.length || 0,
-    icCount: doc.placedICs?.length || 0,
+    wireCount: doc.wireCount || 0,
+    icCount: doc.icCount || 0,
     createdAt: doc.createdAt,
     updatedAt: doc.updatedAt,
   };
