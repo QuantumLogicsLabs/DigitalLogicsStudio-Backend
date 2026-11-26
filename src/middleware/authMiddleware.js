@@ -21,16 +21,10 @@ async function protect(req, res, next) {
 
   let decoded;
   try {
-    const token = req.cookies?.token;
-
-    if (!token) {
-      return next(
-        createHttpError(
-          401,
-          "Kindly log in or sign up for a better experience and to save your progress.",
-        ),
-      );
-    }
+    decoded = jwt.verify(token, process.env.JWT_SECRET);
+  } catch {
+    return next(createHttpError(401, "Session is invalid or has expired."));
+  }
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const user = await User.findById(decoded.userId).select(AUTH_SELECT_FIELDS);
