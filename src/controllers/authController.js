@@ -348,7 +348,7 @@ async function resetPassword(req, res, next) {
       !user.resetPassword?.tokenHash ||
       !user.resetPassword?.tokenExpires ||
       user.resetPassword.tokenExpires.getTime() < Date.now() ||
-      hashValue(resetToken) !== user.resetPassword.tokenHash
+      !hashesMatch(hashValue(resetToken), user.resetPassword.tokenHash)
     ) {
       throw createHttpError(400, "Invalid or expired reset session. Please start again.");
     }
