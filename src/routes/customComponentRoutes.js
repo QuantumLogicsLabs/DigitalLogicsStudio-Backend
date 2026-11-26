@@ -3,6 +3,8 @@ const { protect } = require("../middleware/authMiddleware");
 const {
   createComponent,
   listComponents,
+  getComponentById,
+  updateComponent,
   deleteComponent,
 } = require("../controllers/customComponentController");
 
