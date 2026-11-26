@@ -40,7 +40,8 @@ async function protect(req, res, next) {
     req.user = user;
     next();
   } catch (error) {
-    return next(createHttpError(401, "Session is invalid or has expired."));
+    // A database problem is a server error, not a reason to sign the user out.
+    next(error);
   }
 }
 
