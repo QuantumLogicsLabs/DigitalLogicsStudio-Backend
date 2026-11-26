@@ -4,6 +4,7 @@ const SavedCircuit = require("../models/SavedCircuit");
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function readCircuitPayload(body = {}) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) throw createHttpError(400, "Circuit must be an object.");
   const { name = "Untitled Circuit", wires = [], placedICs = [], switches, clkHz = 1, clkOn = true } = body;
 
   if (!Array.isArray(wires) || !Array.isArray(placedICs)) {
