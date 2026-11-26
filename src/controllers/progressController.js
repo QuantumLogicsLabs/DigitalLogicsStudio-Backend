@@ -208,17 +208,37 @@ async function completeProblem(req, res, next) {
     const { title, tags, topicId, subject } = readProgressPayload(req.body);
     const dateKey = resolveDateKey(req.body);
 
-    if (!wasSolved) {
-      const day = progress.getActivityDay(dateKey);
-      day.solved += 1;
-      progress.pushRecentEvent({
-        id: makeEventId("problem_solved"),
-        type: "problem_solved",
-        createdAt: new Date(),
-        problemId,
-        title: entry.title,
-      });
-    }
+    await updateProgress(
+      req,
+      (progress) => {
+        const entry = progress.getProblemProgress(problemId, subject);
+        const wasSolved = entry.status === "solved";
+        entry.title = title || entry.title;
+        entry.tags = tags.length ? tags : entry.tags;
+        entry.topicId = topicId || entry.topicId;
+        entry.subject = subject || entry.subject;
+        entry.status = "solved";
+        entry.openedAt = entry.openedAt || new Date();
+        entry.solvedAt = entry.solvedAt || new Date();
+        // Stamped once: a later un-mark clears solvedAt, but the XP for solving
+        // this problem stays on the day it was first solved (services/xpService.js).
+        entry.firstSolvedAt = firstSolvedAtOf(entry);
+        entry.lastAttemptAt = new Date();
+
+        if (!wasSolved) {
+          const day = progress.getActivityDay(dateKey);
+          day.solved += 1;
+          progress.pushRecentEvent({
+            id: makeEventId("problem_solved"),
+            type: "problem_solved",
+            createdAt: new Date(),
+            problemId,
+            title: entry.title,
+          });
+        }
+      },
+      ["problemProgress", "activityLog", "recentEvents"],
+    );
 
     await saveProgressDoc(progress, ["problemProgress", "activityLog", "recentEvents"]);
 
