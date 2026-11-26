@@ -17,6 +17,7 @@ const boardCommentRoutes = require("./routes/boardCommentRoutes");
 const problemRoutes = require("./routes/problemRoutes");
 
 const { errorHandler, notFound } = require("./middleware/errorMiddleware");
+const { createHttpError } = require("./utils/httpError");
 
 dotenv.config();
 
