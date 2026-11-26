@@ -140,6 +140,7 @@ async function handleChat(req, res) {
       reply,
       model: GROQ_DEFAULTS.model,
       tokensUsed: completion?.usage?.total_tokens ?? null,
+      truncated: choice?.finish_reason === "length",
     });
   } catch (err) {
     console.error("[ai.handleChat] Groq request failed:", err?.message || err);
