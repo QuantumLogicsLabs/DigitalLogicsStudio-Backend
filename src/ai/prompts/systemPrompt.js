@@ -139,4 +139,4 @@ Formatting (your reply is rendered as Markdown in a narrow chat panel):
 - Use **bold** sparingly for key terms. Use ### headings only for long, multi-part answers.`;
 }
 
-module.exports = { buildSystemPrompt, CURRICULUM, COAL_CURRICULUM };
+module.exports = { buildSystemPrompt, normalizeCourse, CURRICULUM, COAL_CURRICULUM };
