@@ -404,34 +404,28 @@ async function toggleSubtopic(req, res, next) {
       (progress) => {
         const entry = progress.getTopicProgress(topicId, subject);
 
-    const readDays = entry.subtopicReadDays.filter(
-      (r) => !equivalentIds.includes(r.subtopicId),
-    );
-    if (isCompleted) {
-      equivalentIds.forEach((id) => completed.delete(id));
-    } else {
-      completed.add(subtopicId);
-      readDays.push({ subtopicId, dateKey });
-    }
-    entry.completedSubtopics = Array.from(completed);
-    entry.subtopicReadDays = readDays;
+        entry.title = title || entry.title;
+        if (totalSubtopics !== undefined) entry.totalSubtopics = totalSubtopics;
+        entry.openedAt = entry.openedAt || new Date();
+        entry.subject = subject || entry.subject;
 
-    const wasCompleted = entry.status === "completed";
-    refreshTopicCompletion(entry);
+        const completed = new Set(entry.completedSubtopics);
+        const equivalentIds = Array.from(
+          new Set([subtopicId, ...equivalentSubtopicIds].filter(Boolean)),
+        );
+        const isCompleted = equivalentIds.some((id) => completed.has(id));
 
-    if (!wasCompleted && entry.status === "completed") {
-      entry.completedAt = new Date();
-      const day = progress.getActivityDay(dateKey);
-      day.topicsCompleted += 1;
-
-      progress.pushRecentEvent({
-        id: makeEventId("topic_completed"),
-        type: "topic_completed",
-        createdAt: new Date(),
-        topicId,
-        title: entry.title,
-      });
-    }
+        const readDays = entry.subtopicReadDays.filter(
+          (r) => !equivalentIds.includes(r.subtopicId),
+        );
+        if (isCompleted) {
+          equivalentIds.forEach((id) => completed.delete(id));
+        } else {
+          completed.add(subtopicId);
+          readDays.push({ subtopicId, dateKey });
+        }
+        entry.completedSubtopics = Array.from(completed);
+        entry.subtopicReadDays = readDays;
 
     await saveProgressDoc(progress, ["topicProgress", "activityLog", "recentEvents"]);
 
