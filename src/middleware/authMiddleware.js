@@ -8,6 +8,18 @@ const { createHttpError } = require("../utils/httpError");
 const AUTH_SELECT_FIELDS = "_id name email createdAt solvedProblems notifications role sessionVersion";
 
 async function protect(req, res, next) {
+  const token = req.cookies?.token;
+
+  if (!token) {
+    return next(
+      createHttpError(
+        401,
+        "Kindly log in or sign up for a better experience and to save your progress.",
+      ),
+    );
+  }
+
+  let decoded;
   try {
     const token = req.cookies?.token;
 
