@@ -153,8 +153,10 @@ async function handleChatStream(req, res) {
   if (!prepared) return;
 
   res.writeHead(200, {
-    "Content-Type": "text/event-stream",
-    "Cache-Control": "no-cache",
+    "Content-Type": "text/event-stream; charset=utf-8",
+    // no-transform stops the app-wide compression() middleware from buffering
+    // the stream until it ends (which would defeat streaming entirely).
+    "Cache-Control": "no-cache, no-transform",
     Connection: "keep-alive",
     "X-Accel-Buffering": "no",
   });
