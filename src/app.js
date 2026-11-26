@@ -75,6 +75,12 @@ const allowedOrigins = [
   .filter(Boolean);
 
 const corsOptions = {
+  // A request from a browser page on an unknown origin is rejected outright
+  // (403) rather than just served without CORS headers. This is also the
+  // CSRF defence: the auth cookie is SameSite=None in production, so a form
+  // POST from another site would otherwise reach the route handlers with the
+  // user's cookie. Requests with no Origin (server-to-server, curl, same-site
+  // navigations) are allowed.
   origin: (origin, callback) => {
     if (!origin) return callback(null, true);
     const normalized = normalizeOrigin(origin);
@@ -87,7 +93,7 @@ const corsOptions = {
     ) {
       return callback(null, true);
     }
-    callback(new Error(`CORS policy blocked origin: ${origin}`));
+    callback(createHttpError(403, "Requests from this origin are not allowed."));
   },
   credentials: true,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
