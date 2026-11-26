@@ -11,9 +11,7 @@ async function requireAiAuth(req, res, next) {
       req.user = null;
       return next();
     }
-    return res.status(401).json({
-      error: "Authentication required. Please log in to use DLS Mentor.",
-    });
+    return res.status(401).json({ error: "Authentication required. Please log in to use DLS Mentor." });
   }
 
   if (!process.env.JWT_SECRET) {
