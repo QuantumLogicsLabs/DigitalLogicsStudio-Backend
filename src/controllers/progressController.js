@@ -207,32 +207,6 @@ async function completeProblem(req, res, next) {
     const problemId = parsePositiveProblemId(req.params.problemId);
     const { title, tags, topicId, subject } = readProgressPayload(req.body);
     const dateKey = resolveDateKey(req.body);
-    const progress = req.progress;
-    const entry = progress.getProblemProgress(problemId, subject);
-
-    const wasSolved = entry.status === "solved";
-    entry.title = title || entry.title;
-    entry.tags = tags.length ? tags : entry.tags;
-    entry.topicId = topicId || entry.topicId;
-    entry.subject = subject || entry.subject;
-    entry.status = "solved";
-    entry.openedAt = entry.openedAt || new Date();
-    entry.solvedAt = entry.solvedAt || new Date();
-    // Stamped once: a later un-mark clears solvedAt, but the XP for solving
-    // this problem stays on the day it was first solved (services/xpService.js).
-    entry.firstSolvedAt = firstSolvedAtOf(entry);
-    entry.lastAttemptAt = new Date();
-
-    // Legacy flat array still lives on the User doc — update it separately.
-    if (!req.user.solvedProblems.includes(problemId)) {
-      req.user.solvedProblems.push(problemId);
-      await req.user.save();
-
-      // check for a milestone (5, 10, 25 solved, etc) and email if
-      // one was just hit. Fire-and-forget — never blocks the response, and
-      // any failure is only logged (see notificationService).
-      checkMilestones(req.user, req.user.solvedProblems.length);
-    }
 
     if (!wasSolved) {
       const day = progress.getActivityDay(dateKey);
