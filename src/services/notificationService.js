@@ -162,7 +162,7 @@ async function runWeeklyDigest() {
   let sent = 0;
 
   for (const user of candidates) {
-    const progress = await UserProgress.findOne({ userId: user._id });
+    const progress = progressByUser.get(String(user._id));
     if (!progress) continue;
 
     const since = user.notifications.lastDigestSentAt || user.createdAt;
