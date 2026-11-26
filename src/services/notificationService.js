@@ -101,7 +101,8 @@ async function runInactivityCheck() {
       { "notifications.lastInactivityReminderAt": null },
       { "notifications.lastInactivityReminderAt": { $lte: cooldownCutoff } },
     ],
-  });
+  }).select(JOB_USER_FIELDS);
+  const progressByUser = await loadProgressByUser(candidates, "problemProgress.lastAttemptAt");
 
   let sent = 0;
 
