@@ -45,8 +45,8 @@ function sanitizeHistory(raw) {
     kept.unshift(turns[i]);
   }
 
-  const context = (req.body && typeof req.body.context === "object" && req.body.context) || {};
-  return { message: message.trim(), context };
+  while (kept.length && kept[0].role !== "user") kept.shift();
+  return kept;
 }
 
 async function buildRAGPrompt({ user, context, message }) {
