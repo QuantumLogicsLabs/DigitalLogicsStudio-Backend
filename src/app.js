@@ -36,6 +36,11 @@ app.set("trust proxy", process.env.VERCEL ? 1 : false);
 // every other route still gets the strict 10kb ceiling from SECURITY.md.
 app.use("/api/auth/profile", express.json({ limit: "8mb" }));
 
+// Circuit graphs and AI histories can exceed the general small-body limit.
+for (const route of ["/api/boolforge-projects", "/api/trainer-board/circuits", "/api/custom-components", "/api/problems"]) {
+  app.use(route, express.json({ limit: "512kb" }));
+}
+app.use("/api/ai", express.json({ limit: "256kb" }));
 app.use(express.json({ limit: "10kb" }));
 app.use(express.urlencoded({ extended: true, limit: "10kb" }));
 app.use(cookieParser());
