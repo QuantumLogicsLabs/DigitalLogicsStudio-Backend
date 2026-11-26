@@ -14,6 +14,15 @@ const problemsData = require("./seedData/problems.json");
 async function seed() {
   const mongoUri = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/digital-logics-studio";
 
+  if (!Array.isArray(problemsData) || problemsData.length === 0) {
+    throw new Error("Seed catalog is missing or empty. Restore the original scripts/seedData/problems.json before seeding.");
+  }
+  const ids = new Set();
+  for (const problem of problemsData) {
+    if (ids.has(problem.id)) throw new Error(`Duplicate seed id: ${problem.id}`);
+    ids.add(problem.id);
+    await new Problem(problem).validate();
+  }
   await mongoose.connect(mongoUri);
   console.log(`Connected to ${mongoose.connection.name}`);
 
