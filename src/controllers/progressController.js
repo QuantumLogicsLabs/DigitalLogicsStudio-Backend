@@ -350,7 +350,32 @@ async function openTopic(req, res, next) {
     const { title, totalSubtopics, subject } = readProgressPayload(req.body);
     const dateKey = resolveDateKey(req.body);
 
-    await saveProgressDoc(progress, ["topicProgress", "activityLog", "recentEvents"]);
+    const topicProgress = await updateProgress(
+      req,
+      (progress) => {
+        const entry = progress.getTopicProgress(topicId, subject);
+
+        entry.title = title || entry.title;
+        if (totalSubtopics !== undefined) entry.totalSubtopics = totalSubtopics;
+        entry.openedAt = entry.openedAt || new Date();
+        if (entry.status !== "completed") entry.status = "in_progress";
+        entry.subject = subject || entry.subject;
+        refreshTopicCompletion(entry);
+
+        const day = progress.getActivityDay(dateKey);
+        day.topicsOpened += 1;
+
+        progress.pushRecentEvent({
+          id: makeEventId("topic_opened"),
+          type: "topic_opened",
+          createdAt: new Date(),
+          topicId,
+          title: entry.title,
+        });
+        return entry;
+      },
+      ["topicProgress", "activityLog", "recentEvents"],
+    );
 
     res.status(200).json({
       success: true,
