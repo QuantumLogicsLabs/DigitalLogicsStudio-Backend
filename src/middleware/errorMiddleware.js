@@ -3,9 +3,40 @@ const { createHttpError } = require("../utils/httpError");
 const GENERIC_SERVER_ERROR = "Something went wrong. Please try again.";
 
 function notFound(req, res, next) {
-  const error = new Error(`Route not found: ${req.originalUrl}`);
-  error.statusCode = 404;
-  next(error);
+  next(createHttpError(404, `Route not found: ${req.originalUrl}`));
+}
+
+/**
+ * Maps an error to { status, message }. Errors raised on purpose carry a
+ * statusCode (createHttpError, body-parser); Mongoose errors are translated so
+ * bad input is a 4xx instead of an unexplained 500.
+ */
+function classify(error, res) {
+  const explicit = error.statusCode || error.status;
+  if (explicit) return { status: explicit, message: error.message };
+
+  switch (error.name) {
+    case "CastError":
+      // A malformed id in the URL (or a filter) can't match anything.
+      return error.path === "_id" || error.kind === "ObjectId"
+        ? { status: 404, message: "Not found." }
+        : { status: 400, message: `Invalid value for ${error.path}.` };
+    case "ValidationError": {
+      const details = Object.values(error.errors || {}).map((e) => e.message);
+      return { status: 400, message: details.join(" ") || error.message };
+    }
+    case "VersionError":
+      return { status: 409, message: "This was changed somewhere else at the same time. Please try again." };
+    default:
+      break;
+  }
+
+  if (error.code === 11000) {
+    return { status: 409, message: "A record with these details already exists." };
+  }
+
+  const fallback = res.statusCode && res.statusCode !== 200 ? res.statusCode : 500;
+  return { status: fallback, message: error.message };
 }
 
 function errorHandler(error, req, res, next) {
