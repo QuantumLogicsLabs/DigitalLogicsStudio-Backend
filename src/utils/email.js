@@ -114,7 +114,7 @@ function buildWeeklyDigestEmail(user, stats) {
 function buildInactivityEmail(user, daysInactive) {
   const subject = "We miss you at Digital Logics Studio";
   const html = baseLayout(
-    `It's been ${daysInactive} days, ${user.name}`,
+    `It's been ${daysInactive} days, ${escapeHtml(user.name)}`,
     `<p>Your progress is saved and waiting for you. A quick session today keeps things fresh.</p>`,
   );
   const text = `Hi ${user.name},\n\nIt's been ${daysInactive} days since your last session on Digital Logics Studio. Your progress is saved — come back anytime.`;
