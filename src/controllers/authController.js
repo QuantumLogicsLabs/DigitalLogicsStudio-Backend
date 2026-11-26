@@ -52,8 +52,26 @@ function sanitizeUser(user, avatarUrl = user.avatarUrl) {
   };
 }
 
+/**
+ * `protect` doesn't load the avatar (it can be megabytes). Endpoints that
+ * return the user load it here, so the frontend — which replaces its user
+ * object with each response — never loses the photo.
+ */
+async function loadAvatarUrl(userId) {
+  const doc = await User.findById(userId).select("avatarUrl").lean();
+  return doc?.avatarUrl || null;
+}
+
+/** Rejects non-string input (e.g. `{ "$ne": null }`) with a 400 instead of a crash. */
+function requireString(value, message) {
+  if (typeof value !== "string" || !value.trim()) {
+    throw createHttpError(400, message);
+  }
+  return value;
+}
+
 function validateEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  return email.length <= MAX_EMAIL_LENGTH && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 function normalizeEmail(email) {
