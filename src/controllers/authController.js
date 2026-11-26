@@ -466,7 +466,7 @@ async function changePassword(req, res, next) {
       throw createHttpError(401, "Current password is incorrect.");
     }
 
-    user.password = newPassword; // pre-save hook re-hashes
+    user.password = newPassword; // pre-save hook re-hashes and bumps sessionVersion
     await user.save();
 
     res.status(200).json({
