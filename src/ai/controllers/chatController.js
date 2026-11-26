@@ -211,4 +211,4 @@ async function handleChatStream(req, res) {
   }
 }
 
-module.exports = { handleChat, handleChatStream };
+module.exports = { handleChat, handleChatStream, sanitizeHistory, buildRetrievalQuery };
