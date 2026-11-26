@@ -33,6 +33,10 @@ async function protect(req, res, next) {
       return next(createHttpError(401, "User account no longer exists."));
     }
 
+    if ((decoded.sv || 0) !== (user.sessionVersion || 0)) {
+      return next(createHttpError(401, "Your password was changed. Please log in again."));
+    }
+
     req.user = user;
     next();
   } catch (error) {
