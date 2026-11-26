@@ -392,7 +392,7 @@ async function updateNotificationPreferences(req, res, next) {
       message: optedOut
         ? "You've been unsubscribed from email notifications."
         : "Email notifications re-enabled.",
-      user: sanitizeUser(req.user),
+      user: sanitizeUser(req.user, await loadAvatarUrl(req.user._id)),
     });
   } catch (error) {
     next(error);
