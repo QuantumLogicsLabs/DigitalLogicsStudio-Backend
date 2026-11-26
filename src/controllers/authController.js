@@ -3,6 +3,10 @@ const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 const UserProgress = require("../models/UserProgress");
 const EmailQueue = require("../models/EmailQueue");
+const SavedCircuit = require("../models/SavedCircuit");
+const CustomComponent = require("../models/CustomComponent");
+const SavedProject = require("../models/SavedProject");
+const BoardComment = require("../models/BoardComment");
 const {
   assertAuthConfig,
   clearAuthCookie,
@@ -27,6 +31,8 @@ const { sendWelcomeNotification } = require("../services/notificationService");
 // solely on the body-parser's 413. Kept a little above the frontend's 5MB
 // raw-file cap to account for base64's ~33% size inflation.
 const MAX_AVATAR_DATA_URL_LENGTH = 7 * 1024 * 1024; // ~7MB of encoded text
+// Raster images only: an SVG "image" can carry script.
+const AVATAR_DATA_URL_PATTERN = /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 
 function sanitizeUser(user) {
   return {
