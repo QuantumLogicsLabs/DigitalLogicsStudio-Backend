@@ -469,6 +469,8 @@ async function changePassword(req, res, next) {
     user.password = newPassword; // pre-save hook re-hashes and bumps sessionVersion
     await user.save();
 
+    setAuthCookie(res, generateToken(user._id.toString(), user.sessionVersion));
+
     res.status(200).json({
       success: true,
       message: "Password updated successfully.",
