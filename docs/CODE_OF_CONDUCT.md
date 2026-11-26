@@ -39,4 +39,3 @@ Report conduct concerns privately to the maintainers through repository owner co
 ## Scope
 
 This code applies in project repositories, issues, pull requests, discussions, community spaces, and any project-related communication.
-
