@@ -1,5 +1,7 @@
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
+const User = require("../models/User");
+const UserProgress = require("../models/UserProgress");
 const { createHttpError } = require("../utils/httpError");
 const { checkMilestones } = require("../services/notificationService");
 const { firstAttemptAtOf, firstSolvedAtOf } = require("../services/xpService");
