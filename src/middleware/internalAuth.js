@@ -19,7 +19,7 @@ function internalAuth(req, res, next) {
 
   const authHeader = req.headers.authorization || "";
   const bearerToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
-  const provided = bearerToken || req.headers["x-cron-secret"];
+  const provided = bearerToken || req.headers["x-cron-secret"] || "";
 
   if (provided !== expected) {
     return next(createHttpError(401, "Unauthorized."));
