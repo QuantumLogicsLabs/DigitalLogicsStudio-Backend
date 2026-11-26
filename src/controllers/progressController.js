@@ -134,9 +134,30 @@ function readProgressPayload(body = {}) {
   };
 }
 
-async function saveProgressDoc(progress, modifiedFields = []) {
-  modifiedFields.forEach((field) => progress.markModified(field));
-  await progress.save();
+// ─── Saving ───────────────────────────────────────────────────────────────────
+
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Applies `mutate(progress)` and saves. If another request saved this user's
+ * progress in the meantime (VersionError from optimistic concurrency), reloads
+ * the document and applies the change again, so neither update is lost.
+ * `mutate` must work from the document it's given, and returns the response data.
+ */
+async function updateProgress(req, mutate, modifiedFields = []) {
+  for (let attempt = 1; ; attempt += 1) {
+    const result = mutate(req.progress);
+    modifiedFields.forEach((field) => req.progress.markModified(field));
+    try {
+      await req.progress.save();
+      return result;
+    } catch (error) {
+      if (error.name !== "VersionError" || attempt >= MAX_SAVE_ATTEMPTS) throw error;
+      await pause(5 + Math.random() * 20 * attempt);
+      req.progress = await UserProgress.findOne({ userId: req.user._id });
+      if (!req.progress) throw error;
+    }
+  }
 }
 
 /** Recalculate completion for a topic entry given its totalSubtopics */
