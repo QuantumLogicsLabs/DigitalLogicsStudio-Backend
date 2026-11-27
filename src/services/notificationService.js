@@ -71,6 +71,7 @@ async function checkMilestones(user, solvedCount) {
       userId: user._id,
       recipient: user.email,
       type: "milestone",
+      dedupeKey: `${user._id}:milestone:${hit}`,
       subject,
       html,
       text,
