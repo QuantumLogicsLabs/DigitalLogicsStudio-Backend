@@ -2,9 +2,6 @@ const mongoose = require("mongoose");
 const { processPendingEmails } = require("./emailQueueService");
 const { runInactivityCheck, runWeeklyDigest } = require("./notificationService");
 
-/**
- * Only call this from the long-running local/dev process.
- */
 function startLocalScheduler() {
   setInterval(() => {
     if (mongoose.connection.readyState !== 1) return;
