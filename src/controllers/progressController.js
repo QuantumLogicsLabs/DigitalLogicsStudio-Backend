@@ -72,7 +72,7 @@ function sanitizeUser(user) {
 function parsePositiveProblemId(problemId) {
   const parsedId = Number(problemId);
 
-  if (!Number.isInteger(parsedId) || parsedId <= 0) {
+  if (!Number.isSafeInteger(parsedId) || parsedId <= 0) {
     throw createHttpError(400, "Problem id must be a positive integer.");
   }
 
