@@ -59,6 +59,15 @@ const loginLimiter = createRateLimiter("login-account", {
   },
 });
 
+// Independent IP budget also limits password spraying across many accounts.
+const loginIpLimiter = createRateLimiter("login-ip", {
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: "Too many login requests from this network. Please try again later." },
+});
+
 // Bulk account creation from one address.
 const registerLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
