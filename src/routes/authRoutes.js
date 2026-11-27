@@ -4,6 +4,7 @@ const {
   registerUser,
   loginUser,
   logoutUser,
+  logoutAll,
   getCurrentUser,
   forgotPassword,
   verifyResetOtp,
