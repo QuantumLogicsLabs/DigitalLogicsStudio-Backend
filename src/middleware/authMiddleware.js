@@ -27,6 +27,7 @@ async function protect(req, res, next) {
     return next(createHttpError(401, "Session is invalid or has expired."));
   }
 
+  if (!mongoose.isObjectIdOrHexString(decoded?.userId)) return next(createHttpError(401, "Invalid session."));
   try {
     const user = await User.findById(decoded.userId).select(AUTH_SELECT_FIELDS);
 
