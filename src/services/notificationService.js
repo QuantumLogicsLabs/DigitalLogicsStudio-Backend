@@ -132,8 +132,7 @@ async function runInactivityCheck() {
         meta: { daysInactive },
       });
 
-      user.notifications.lastInactivityReminderAt = new Date();
-      await user.save();
+      await User.updateOne({ _id: user._id }, { $max: { "notifications.lastInactivityReminderAt": new Date() } });
       sent += 1;
     } catch (err) {
       console.error(`runInactivityCheck: failed for user ${user._id}:`, err.message);
