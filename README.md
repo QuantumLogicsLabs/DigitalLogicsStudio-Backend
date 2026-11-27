@@ -109,3 +109,7 @@ See [V1.2_UPGRADE.md](V1.2_UPGRADE.md) for changes, deployment and limitations.
 
 ## V1.3 operational upgrade
 See [V1.3 upgrade guide](V1.3_UPGRADE.md) for environment validation, Docker Compose, structured logging, CI and verification limitations. Node.js 22.12+ is required.
+
+## V1.4.0
+
+See [V1.4 upgrade notes](V1.4_UPGRADE.md) for administrator APIs, audit records, stricter truth-table validation and testing limitations.
