@@ -78,8 +78,7 @@ async function checkMilestones(user, solvedCount) {
       meta: { milestone: hit },
     });
 
-    user.notifications.milestonesSent.push(hit);
-    await user.save();
+    await User.updateOne({ _id: user._id }, { $addToSet: { "notifications.milestonesSent": hit } });
   } catch (err) {
     console.error("checkMilestones failed:", err.message);
   }
