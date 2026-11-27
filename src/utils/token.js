@@ -43,6 +43,7 @@ function generateToken(userId, sessionVersion = 0) {
 
   return jwt.sign({ userId, sv: sessionVersion }, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN || "7d",
+    jwtid: randomUUID(),
   });
 }
 
