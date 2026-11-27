@@ -27,6 +27,7 @@ app.disable("x-powered-by");
 app.set("trust proxy", process.env.VERCEL ? 1 : (Number(process.env.TRUST_PROXY_HOPS) || false));
 
 app.use(require("./middleware/requestContext"));
+app.use(require("./middleware/accessLog"));
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
