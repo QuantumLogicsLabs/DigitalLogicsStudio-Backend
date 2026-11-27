@@ -307,6 +307,7 @@ async function uncompleteProblem(req, res, next) {
 async function recordAttempt(req, res, next) {
   try {
     const problemId = parsePositiveProblemId(req.params.problemId);
+    if (process.env.REQUIRE_VERIFIED_CIRCUITS === "true" && !await require("../models/Problem").exists({ id: problemId })) throw createHttpError(404, "Problem not found.");
     const { title, tags, topicId, subject } = readProgressPayload(req.body);
     const dateKey = resolveDateKey(req.body);
 
