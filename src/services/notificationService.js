@@ -194,8 +194,7 @@ async function runWeeklyDigest() {
         meta: stats,
       });
 
-      user.notifications.lastDigestSentAt = new Date();
-      await user.save();
+      await User.updateOne({ _id: user._id }, { $max: { "notifications.lastDigestSentAt": new Date() } });
       sent += 1;
     } catch (err) {
       console.error(`runWeeklyDigest: failed for user ${user._id}:`, err.message);
