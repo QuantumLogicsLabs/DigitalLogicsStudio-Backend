@@ -120,3 +120,7 @@ See [V1.5 upgrade notes](V1.5_UPGRADE.md) for optional server-side circuit verif
 ### V1.6.0
 
 See [V1.6 upgrade notes](V1.6_UPGRADE.md) for optional shared MongoDB rate limits, new login/progress abuse controls and deployment requirements.
+
+### V1.7.0
+
+See [V1.7 upgrade notes](V1.7_UPGRADE.md) for server-side logout revocation, logout-all, and sensitive-account rate limits.
