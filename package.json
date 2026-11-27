@@ -9,7 +9,7 @@
     "test": "node --test --test-concurrency=1",
     "seed:problems": "node scripts/seedProblems.js",
     "check": "node scripts/checkSource.js",
-    "test:unit": "node --test test/upgrade.unit.test.js"
+    "test:unit": "node --test test/*.unit.test.js"
   },
   "config": {
     "mongodbMemoryServer": {
