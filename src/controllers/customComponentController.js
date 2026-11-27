@@ -52,8 +52,8 @@ function readComponentPayload(body = {}, isUpdate = false) {
     if (!Array.isArray(outputs)) {
       throw createHttpError(400, "outputs must be an array.");
     }
-    if (outputs.length > MAX_PORTS) {
-      throw createHttpError(400, `A custom component can have at most ${MAX_PORTS} outputs.`);
+    if (outputs.length === 0 || outputs.length > MAX_PORTS) {
+      throw createHttpError(400, `A custom component must have between 1 and ${MAX_PORTS} outputs.`);
     }
     payload.outputs = outputs.map((p, i) => ({
       label: String(p?.label ?? `O${i}`).trim().slice(0, 20) || `O${i}`,
