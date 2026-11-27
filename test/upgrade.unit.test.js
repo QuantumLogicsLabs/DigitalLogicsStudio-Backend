@@ -21,3 +21,8 @@ test('invalid status is normalized and request ID is included', t => {
   assert.equal(res.code, 500);
   assert.equal(res.body.requestId, 'test-id');
 });
+const { buildDailyXp } = require('../src/services/xpService');
+test('XP uses first timestamps and respects Pakistan calendar boundaries', () => {
+  const result = buildDailyXp([{ attempts: 3, firstAttemptAt: '2026-11-26T20:00:00Z', firstSolvedAt: '2026-11-27T01:00:00Z', solvedAt: '2026-11-28T01:00:00Z' }], { offsetMinutes: 300 });
+  assert.deepEqual(result, [{ date: '2026-11-27', xp: 130, attempted: 1, solved: 1 }]);
+});
