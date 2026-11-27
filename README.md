@@ -102,3 +102,7 @@ See [FIXES_AND_SETUP.md](FIXES_AND_SETUP.md) for changes, local setup, testing l
 ## Upgrade 1.1.0
 
 See [UPGRADE_NOTES.md](UPGRADE_NOTES.md) for changes and verification. Run `npm run check` and `npm run test:unit` for local checks.
+
+## Latest upgrade
+
+See [V1.2_UPGRADE.md](V1.2_UPGRADE.md) for changes, deployment and limitations.
