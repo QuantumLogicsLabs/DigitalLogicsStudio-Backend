@@ -77,7 +77,7 @@ const corsOptions = {
   credentials: true,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
-  exposedHeaders: ["Set-Cookie"],
+  exposedHeaders: ["X-Request-ID"],
 };
 
 app.use(cors(corsOptions));
