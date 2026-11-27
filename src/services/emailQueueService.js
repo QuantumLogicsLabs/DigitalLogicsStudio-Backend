@@ -82,7 +82,8 @@ async function processPendingEmails(batchSize = 20) {
   const now = new Date();
   const due = await EmailQueue.find({
     status: "pending",
-    nextAttemptAt: { $lte: new Date() },
+    nextAttemptAt: { $lte: now },
+    $or: [{ leaseUntil: null }, { leaseUntil: { $lte: now } }],
   })
     .sort({ nextAttemptAt: 1 })
     .limit(batchSize);
