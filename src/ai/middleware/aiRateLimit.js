@@ -1,4 +1,4 @@
-const rateLimit = require("express-rate-limit");
+const { createRateLimiter } = require("../../middleware/rateLimiter");
 
 const WINDOW_MS = parseInt(process.env.AI_RATE_LIMIT_WINDOW_MS, 10) || 60000;
 const MAX_REQUESTS = parseInt(process.env.AI_RATE_LIMIT_MAX, 10) || 20;
