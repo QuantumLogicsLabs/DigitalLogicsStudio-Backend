@@ -45,7 +45,7 @@ function getSubtopicReadDays(entry) {
     (entry.subtopicReadDays || []).map((r) => [r.subtopicId, r.dateKey]),
   );
   const fallback = entry.openedAt ? toDateKey(entry.openedAt) : null;
-  const readDays = {};
+  const readDays = Object.create(null);
   (entry.completedSubtopics || []).forEach((id) => {
     const dateKey = recorded.get(id) || fallback;
     if (dateKey) readDays[id] = dateKey;
