@@ -463,10 +463,13 @@ async function changePassword(req, res, next) {
       throw createHttpError(401, "Current password is incorrect.");
     }
 
-    user.password = newPassword; // pre-save hook re-hashes and bumps sessionVersion
-    await user.save();
-
-    setAuthCookie(res, generateToken(user._id.toString(), user.sessionVersion));
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+    const result = await User.updateOne(
+      { _id: user._id, password: user.password },
+      { $set: { password: passwordHash, resetPassword: { otpHash: null, otpExpires: null, otpAttempts: 0, tokenHash: null, tokenExpires: null } }, $inc: { sessionVersion: 1 } },
+    );
+    if (result.modifiedCount !== 1) throw createHttpError(409, "Password changed concurrently. Please log in again.");
+    setAuthCookie(res, generateToken(user._id.toString(), (user.sessionVersion || 0) + 1));
 
     res.status(200).json({
       success: true,
