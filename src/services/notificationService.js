@@ -125,6 +125,7 @@ async function runInactivityCheck() {
         userId: user._id,
         recipient: user.email,
         type: "inactivity_reminder",
+        dedupeKey: `${user._id}:inactivity:${user.notifications.lastInactivityReminderAt?.toISOString() || "first"}`,
         subject,
         html,
         text,
