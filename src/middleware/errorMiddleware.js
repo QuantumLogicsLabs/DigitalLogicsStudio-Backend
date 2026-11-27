@@ -47,7 +47,7 @@ function errorHandler(error, req, res, next) {
 
   if (status >= 500) {
     // Server faults are logged with their detail and returned without it.
-    console.error(`[error] ${req.method} ${req.originalUrl} → ${status}:`, error);
+    console.error(`[error] ${req.id || "unknown"} ${req.method} ${req.path || ""} → ${status}: ${error.name || "Error"}`);
   }
 
   res.status(status).json({
