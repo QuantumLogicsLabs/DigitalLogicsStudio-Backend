@@ -151,3 +151,36 @@ test("problems API is mounted: students read, instructors write", async () => {
   const badId = await instructor.client.post("/api/problems", { ...problem, id: -4 });
   assert.equal(badId.status, 400);
 });
+
+test("component descriptions persist on create and partial update", async () => {
+  const { client } = await signUp(base);
+  const created = await client.post("/api/custom-components", { ...component, description: "A reusable adder" });
+  assert.equal(created.status, 201);
+  const url = `/api/custom-components/${created.body.component.id}`;
+  assert.equal((await client.get(url)).body.component.description, "A reusable adder");
+  assert.equal((await client.put(url, { description: "Updated" })).body.component.description, "Updated");
+  assert.equal((await client.put(url, { description: {} })).status, 400);
+});
+
+test("trainer board pads short switch arrays", async () => {
+  const { client } = await signUp(base);
+  const result = await client.post("/api/trainer-board/circuits", { switches: [1, 0, true] });
+  assert.equal(result.status, 201);
+  assert.deepEqual(result.body.circuit.switches, [1, 0, 1, 0, 0, 0, 0, 0]);
+});
+
+test("queue claims prevent simultaneous retries and cancel opted-out mail", async () => {
+  const { user } = await signUp(base);
+  const Queue = mongoose.model("EmailQueue");
+  const { enqueueEmail, processQueueItem } = require("../src/services/emailQueueService");
+  const payload = { userId: user.id, recipient: user.email, type: "milestone", subject: "Test", html: "Test", dedupeKey: `${user.id}:test` };
+  const docs = await Promise.all([enqueueEmail(payload), enqueueEmail(payload)]);
+  assert.equal(String(docs[0]._id), String(docs[1]._id));
+  const outcomes = await Promise.all([processQueueItem(docs[0]), processQueueItem(docs[1])]);
+  assert.equal(outcomes.filter(Boolean).length, 1);
+  assert.equal((await Queue.findById(docs[0]._id)).attempts, 1);
+  await mongoose.model("User").updateOne({ _id: user.id }, { $set: { "notifications.optedOut": true } });
+  const next = await enqueueEmail({ ...payload, dedupeKey: `${user.id}:optout` });
+  assert.equal((await processQueueItem(next)).status, "cancelled");
+  assert.equal((await Queue.findById(next._id)).attempts, 0);
+});
