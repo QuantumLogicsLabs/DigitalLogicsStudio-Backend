@@ -156,7 +156,7 @@ async function handleChatStream(req, res) {
     "Content-Type": "text/event-stream; charset=utf-8",
     // no-transform stops the app-wide compression() middleware from buffering
     // the stream until it ends (which would defeat streaming entirely).
-    "Cache-Control": "no-cache, no-transform",
+    "Cache-Control": "no-store, no-transform",
     Connection: "keep-alive",
     "X-Accel-Buffering": "no",
   });
