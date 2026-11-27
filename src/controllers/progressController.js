@@ -114,7 +114,7 @@ function readEquivalentIds(value) {
   if (
     !Array.isArray(value) ||
     value.length > MAX_EQUIVALENT_IDS ||
-    value.some((id) => typeof id !== "string" || id.length > MAX_ID_LENGTH)
+    value.some((id) => typeof id !== "string" || !id.trim() || id.length > MAX_ID_LENGTH || ["__proto__", "constructor", "prototype"].includes(id))
   ) {
     throw createHttpError(400, `equivalentSubtopicIds must be an array of at most ${MAX_EQUIVALENT_IDS} ids.`);
   }
