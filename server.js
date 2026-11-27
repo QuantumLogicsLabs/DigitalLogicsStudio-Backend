@@ -14,7 +14,7 @@ async function ensureDatabase() {
 }
 async function databaseGuard(req, res, next) {
   if (req.method === "GET" && ["/", "/api/health", "/api/docs.json"].includes(req.path)) return next();
-  if (req.path.startsWith("/api/docs/")) return next();
+  if (req.path === "/api/docs" || req.path.startsWith("/api/docs/")) return next();
   try {
     validateEnvironment();
     await ensureDatabase();
