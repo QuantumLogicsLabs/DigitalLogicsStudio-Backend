@@ -30,6 +30,7 @@ async function protect(req, res, next) {
 
   if (!mongoose.isObjectIdOrHexString(decoded?.userId)) return next(createHttpError(401, "Invalid session."));
   try {
+    if (await isRevoked(token)) return next(createHttpError(401, "Session has been signed out."));
     const user = await User.findById(decoded.userId).select(AUTH_SELECT_FIELDS);
 
     if (!user) {
