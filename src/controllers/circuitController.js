@@ -13,9 +13,8 @@ function readCircuitPayload(body = {}) {
 
   if (switches !== undefined && (!Array.isArray(switches) || switches.length > 8 || switches.some(v => ![0, 1, true, false].includes(v)))) throw createHttpError(400, "switches must contain at most eight binary values.");
   if (typeof clkHz !== "number" || !Number.isFinite(clkHz) || clkHz <= 0 || typeof clkOn !== "boolean") throw createHttpError(400, "Invalid clock settings.");
-  const normalizedSwitches = Array.isArray(switches) && switches.length
-    ? switches.map((v) => (v ? 1 : 0))
-    : Array(8).fill(0);
+  if (typeof name !== "string") throw createHttpError(400, "name must be a string.");
+  const normalizedSwitches = Array.from({ length: 8 }, (_, i) => switches?.[i] ? 1 : 0);
 
   return {
     name: String(name).trim().slice(0, 80) || "Untitled Circuit",
