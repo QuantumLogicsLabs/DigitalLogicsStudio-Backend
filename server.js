@@ -47,7 +47,7 @@ if (require.main === module && !process.env.VERCEL) {
     process.once("SIGTERM", shutdown);
     process.once("SIGINT", shutdown);
   })().catch(error => {
-    console.error("Failed to start server:", error.message);
+    console.error("Failed to start server:", error.message.startsWith("Invalid configuration:") ? error.message : error.name);
     process.exitCode = 1;
   });
 }
