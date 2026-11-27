@@ -354,17 +354,13 @@ async function resetPassword(req, res, next) {
       throw createHttpError(400, "Invalid or expired reset session. Please start again.");
     }
 
-    // Setting the password bumps sessionVersion (models/User.js), which
-    // signs out every existing session.
-    user.password = password;
-    user.resetPassword = {
-      otpHash: null,
-      otpExpires: null,
-      otpAttempts: 0,
-      tokenHash: null,
-      tokenExpires: null,
-    };
-    await user.save();
+    // Compare-and-swap: the reset token is consumed exactly once, even with concurrent requests.
+    const passwordHash = await bcrypt.hash(password, 10);
+    const result = await User.updateOne(
+      { _id: user._id, "resetPassword.tokenHash": hashValue(resetToken), "resetPassword.tokenExpires": { $gt: new Date() } },
+      { $set: { password: passwordHash, resetPassword: { otpHash: null, otpExpires: null, otpAttempts: 0, tokenHash: null, tokenExpires: null } }, $inc: { sessionVersion: 1 } },
+    );
+    if (result.modifiedCount !== 1) throw createHttpError(400, "Invalid or expired reset session. Please start again.");
 
     clearAuthCookie(res);
 
