@@ -13,7 +13,7 @@ function notFound(req, res, next) {
  */
 function classify(error, res) {
   const explicit = error.statusCode || error.status;
-  if (explicit) return { status: explicit, message: error.message };
+  if (Number.isInteger(explicit) && explicit >= 400 && explicit <= 599) return { status: explicit, message: error.message };
 
   switch (error.name) {
     case "CastError":
