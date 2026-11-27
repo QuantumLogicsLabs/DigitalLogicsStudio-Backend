@@ -37,7 +37,8 @@ const AVATAR_DATA_URL_PATTERN = /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-
 const MAX_EMAIL_LENGTH = 254;
 const MIN_PASSWORD_LENGTH = 8;
 // bcrypt only uses the first 72 bytes; anything far beyond that is a mistake or abuse.
-const MAX_PASSWORD_LENGTH = 128;
+const MAX_PASSWORD_LENGTH = 128; // Legacy login compatibility
+const MAX_PASSWORD_BYTES = 72;
 
 function sanitizeUser(user, avatarUrl = user.avatarUrl) {
   return {
