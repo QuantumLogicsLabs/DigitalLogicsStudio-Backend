@@ -45,4 +45,8 @@ router.get("/", (req, res) => {
   });
 });
 
+router.get("/ready", (req, res) => {
+  const ready = mongoose.connection.readyState === 1;
+  res.status(ready ? 200 : 503).json({ success: ready, database: DB_STATES[mongoose.connection.readyState] || "unknown" });
+});
 module.exports = router;
