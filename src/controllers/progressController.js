@@ -494,7 +494,7 @@ async function getSnapshot(req, res, next) {
       };
     });
 
-    const topics = {};
+    const topics = Object.create(null);
     (progress.topicProgress || []).forEach((t) => {
       topics[t.topicId] = {
         status: t.status,
