@@ -174,3 +174,23 @@ test("role and password hash are never accepted from the client", async () => {
   const stored = await User().findOne({ email: "m@example.com" }).select("+password");
   assert.notEqual(stored.password, "12345678");
 });
+
+test('logout revokes a copied cookie without revoking another login', async () => {
+  const { client, credentials } = await signUp(base);
+  const copied = new Client(base); copied.cookie = client.cookie;
+  const other = new Client(base);
+  assert.equal((await other.post('/api/auth/login', credentials)).status, 200);
+  assert.notEqual(other.cookie, copied.cookie);
+  assert.equal((await client.post('/api/auth/logout')).status, 200);
+  assert.equal((await copied.get('/api/auth/me')).status, 401);
+  assert.equal((await other.get('/api/auth/me')).status, 200);
+});
+test('logout-all invalidates both login sessions', async () => {
+  const { client, credentials } = await signUp(base);
+  const other = new Client(base);
+  assert.equal((await other.post('/api/auth/login', credentials)).status, 200);
+  const oldCookie = client.cookie;
+  assert.equal((await client.post('/api/auth/logout-all')).status, 200);
+  assert.equal((await other.get('/api/auth/me')).status, 401);
+  assert.equal((await client.get('/api/auth/me', { Cookie: oldCookie })).status, 401);
+});
