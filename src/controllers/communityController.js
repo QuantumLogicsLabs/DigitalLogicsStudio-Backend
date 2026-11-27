@@ -44,7 +44,8 @@ function readEmails(body = {}) {
       throw createHttpError(400, "emails must be strings.");
     }
     const value = email.trim().toLowerCase();
-    if (value) normalized.add(value);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || value.length > 254) throw createHttpError(400, "Invalid email address.");
+    normalized.add(value);
   }
   return [...normalized];
 }
