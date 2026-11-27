@@ -1,3 +1,4 @@
+const { randomUUID } = require("node:crypto");
 const jwt = require("jsonwebtoken");
 
 function assertAuthConfig() {
