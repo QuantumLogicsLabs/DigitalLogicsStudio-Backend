@@ -1,0 +1,22 @@
+const {test,before,after,beforeEach} = require('node:test');
+const assert = require('node:assert/strict');
+const {startTestServer,stopTestServer,resetDb,Client,signUp} = require('./helpers');
+let base;
+before(async()=>{base=await startTestServer();});
+after(stopTestServer);
+beforeEach(resetDb);
+test('administrator access, role change, revocation and audit',async()=>{
+  const admin=await signUp(base), student=await signUp(base);
+  await require('../src/models/User').updateOne({_id:admin.user.id},{$set:{role:'admin'}});
+  assert.equal((await new Client(base).get('/api/admin/users')).status,401);
+  assert.equal((await student.client.get('/api/admin/users')).status,403);
+  const list=await admin.client.get('/api/admin/users?limit=1');
+  assert.equal(list.status,200);assert.equal(list.body.items.length,1);assert.ok(list.body.nextCursor);
+  assert.equal((await admin.client.patch(`/api/admin/users/${student.user.id}/role`,{role:'admin'})).status,400);
+  assert.equal((await admin.client.patch(`/api/admin/users/${admin.user.id}/role`,{role:'student'})).status,403);
+  assert.equal((await admin.client.patch(`/api/admin/users/${student.user.id}/role`,{role:'instructor'})).status,200);
+  assert.equal((await student.client.get('/api/auth/me')).status,401);
+  const audit=await admin.client.get('/api/admin/audit');
+  assert.equal(audit.status,200);assert.equal(audit.body.items[0].outcome,'applied');
+  assert.equal(audit.body.items[0].nextRole,'instructor');
+});
