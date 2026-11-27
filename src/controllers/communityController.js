@@ -56,6 +56,8 @@ function readSince(body = {}) {
   if (typeof since !== "string" || !DAY_KEY_PATTERN.test(since)) {
     throw createHttpError(400, "since must be a YYYY-MM-DD date.");
   }
+  const date = new Date(`${since}T00:00:00Z`);
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== since) throw createHttpError(400, "since must be a valid calendar date.");
   return since;
 }
 
