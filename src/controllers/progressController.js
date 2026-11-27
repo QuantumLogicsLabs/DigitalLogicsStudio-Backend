@@ -80,7 +80,7 @@ function parsePositiveProblemId(problemId) {
 }
 
 function readId(value, label) {
-  if (typeof value !== "string" || !value.trim() || value.length > MAX_ID_LENGTH) {
+  if (typeof value !== "string" || !value.trim() || value.length > MAX_ID_LENGTH || ["__proto__", "constructor", "prototype"].includes(value)) {
     throw createHttpError(400, `${label} must be a non-empty string of at most ${MAX_ID_LENGTH} characters.`);
   }
   return value;
