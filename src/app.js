@@ -24,7 +24,7 @@ const app = express();
 app.disable("x-powered-by");
 
 // ─── Trust proxy (required on Vercel / behind load balancers) ────────────────
-app.set("trust proxy", process.env.VERCEL ? 1 : false);
+app.set("trust proxy", process.env.VERCEL ? 1 : (Number(process.env.TRUST_PROXY_HOPS) || false));
 
 app.use(require("./middleware/requestContext"));
 app.use((req, res, next) => {
