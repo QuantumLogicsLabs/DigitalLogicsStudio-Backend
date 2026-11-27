@@ -37,8 +37,8 @@ function readComponentPayload(body = {}, isUpdate = false) {
     if (!Array.isArray(inputs)) {
       throw createHttpError(400, "inputs must be an array.");
     }
-    if (inputs.length > MAX_PORTS) {
-      throw createHttpError(400, `A custom component can have at most ${MAX_PORTS} inputs.`);
+    if (inputs.length === 0 || inputs.length > MAX_PORTS) {
+      throw createHttpError(400, `A custom component must have between 1 and ${MAX_PORTS} inputs.`);
     }
     payload.inputs = inputs.map((p, i) => ({
       label: String(p?.label ?? `I${i}`).trim().slice(0, 20) || `I${i}`,
