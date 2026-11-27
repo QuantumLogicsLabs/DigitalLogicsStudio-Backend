@@ -164,7 +164,7 @@ async function updateProgress(req, mutate, modifiedFields = []) {
 function refreshTopicCompletion(entry) {
   const total = Math.max(entry.totalSubtopics || 0, 1);
   const done = entry.completedSubtopics.length;
-  entry.completionPercentage = Math.round((done / total) * 100);
+  entry.completionPercentage = Math.min(100, Math.round((done / total) * 100));
   entry.status =
     entry.completionPercentage >= 100
       ? "completed"
