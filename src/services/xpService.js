@@ -60,7 +60,7 @@ function dayKeyOf(instant, offsetMinutes = 0) {
  *   inclusive "YYYY-MM-DD" lower bound in that same calendar.
  * @returns {Array<{ date: string, xp: number, attempted: number, solved: number }>}
  */
-function buildDailyXp(problemProgress = [], { offsetMinutes = 0, since = null } = {}) {
+function buildDailyXp(problemProgress = [], { offsetMinutes = 0, since = null, verifiedOnly = false } = {}) {
   const byDay = new Map();
 
   const credit = (instant, field, xp) => {
