@@ -81,13 +81,7 @@ function readProblemPayload(body = {}) {
       `Truth table must have exactly ${2 ** inputs.length} rows for ${inputs.length} input(s), or be left empty for non-circuit problems.`,
     );
   }
-  const expectedKeys = [...inputs, ...outputs].sort().join(",");
-  const badRow = truthTable.find(
-    (row) => Object.keys(row || {}).sort().join(",") !== expectedKeys,
-  );
-  if (truthTable.length > 0 && badRow) {
-    throw createHttpError(400, "Every truth table row must match the declared inputs/outputs exactly.");
-  }
+  require("../utils/truthTable").validateTruthTable(inputs, outputs, truthTable);
 
   return {
     id,
