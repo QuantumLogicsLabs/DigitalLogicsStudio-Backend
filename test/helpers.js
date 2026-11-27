@@ -6,6 +6,7 @@
 // .env from sending email, calling Groq/Pinecone, or touching a real database.
 Object.assign(process.env, {
   NODE_ENV: "test",
+  RATE_LIMIT_STORE: "memory",
   JWT_SECRET: "test-jwt-secret",
   JWT_EXPIRES_IN: "1h",
   CLIENT_URL: "",
