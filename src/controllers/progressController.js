@@ -205,6 +205,14 @@ async function updateSolvedList(req, operation, problemId) {
 async function completeProblem(req, res, next) {
   try {
     const problemId = parsePositiveProblemId(req.params.problemId);
+    let verified = false;
+    if (req.body?.circuit !== undefined || process.env.REQUIRE_VERIFIED_CIRCUITS === "true") {
+      const problem = await require("../models/Problem").findOne({ id: problemId }).lean();
+      if (!problem) throw createHttpError(404, "Problem not found.");
+      const result = require("../utils/circuitVerifier").verifyCircuit(problem, req.body?.circuit);
+      if (!result.correct) return res.status(422).json({ success: false, message: "Circuit does not match the truth table.", ...result });
+      verified = true;
+    }
     const { title, tags, topicId, subject } = readProgressPayload(req.body);
     const dateKey = resolveDateKey(req.body);
 
