@@ -82,7 +82,7 @@ const registerLimiter = createRateLimiter("register", {
 
 // Reset-code emails to one address, whoever asks: stops someone flooding a
 // victim's inbox with codes.
-const resetEmailLimiter = rateLimit({
+const resetEmailLimiter = createRateLimiter("reset-email", {
   windowMs: 60 * 60 * 1000,
   max: 5,
   standardHeaders: true,
