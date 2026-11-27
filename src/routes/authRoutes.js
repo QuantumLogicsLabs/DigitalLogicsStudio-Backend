@@ -46,7 +46,7 @@ const emailKey = (req) =>
 // per 15 minutes. Keyed by IP + email so a shared IP (school network, proxy)
 // doesn't lock out everyone, and an attacker can't lock out the real user
 // from elsewhere. Successful logins don't count.
-const loginLimiter = rateLimit({
+const loginLimiter = createRateLimiter("login-account", {
   windowMs: 15 * 60 * 1000,
   max: 10,
   skipSuccessfulRequests: true,
