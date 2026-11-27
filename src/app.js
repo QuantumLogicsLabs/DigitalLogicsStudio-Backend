@@ -28,8 +28,6 @@ app.set("trust proxy", process.env.VERCEL ? 1 : false);
 
 app.use(require("./middleware/requestContext"));
 app.use((req, res, next) => {
-  res.setHeader("X-Robots-Tag", "noindex, nofollow");
-  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
   next();
