@@ -113,3 +113,6 @@ See [V1.3 upgrade guide](V1.3_UPGRADE.md) for environment validation, Docker Com
 ## V1.4.0
 
 See [V1.4 upgrade notes](V1.4_UPGRADE.md) for administrator APIs, audit records, stricter truth-table validation and testing limitations.
+
+## V1.5.0
+See [V1.5 upgrade notes](V1.5_UPGRADE.md) for optional server-side circuit verification and XP policy changes.
