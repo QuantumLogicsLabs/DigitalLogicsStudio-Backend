@@ -83,8 +83,8 @@ function validateNewPassword(password, label = "Password") {
   if (password.length < MIN_PASSWORD_LENGTH) {
     throw createHttpError(400, `${label} must be at least ${MIN_PASSWORD_LENGTH} characters long.`);
   }
-  if (password.length > MAX_PASSWORD_LENGTH) {
-    throw createHttpError(400, `${label} must be at most ${MAX_PASSWORD_LENGTH} characters long.`);
+  if (Buffer.byteLength(password, "utf8") > MAX_PASSWORD_BYTES) {
+    throw createHttpError(400, `${label} must be at most ${MAX_PASSWORD_BYTES} UTF-8 bytes long.`);
   }
 }
 
