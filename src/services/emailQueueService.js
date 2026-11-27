@@ -1,3 +1,5 @@
+const { randomUUID } = require("node:crypto");
+const User = require("../models/User");
 const EmailQueue = require("../models/EmailQueue");
 const { getTransporter } = require("../utils/email");
 
