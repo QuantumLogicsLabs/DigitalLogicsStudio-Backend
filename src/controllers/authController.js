@@ -253,7 +253,7 @@ async function forgotPassword(req, res, next) {
         { _id: user._id, "resetPassword.otpHash": hashValue(otp) },
         { $set: { "resetPassword.otpHash": null, "resetPassword.otpExpires": null, "resetPassword.otpAttempts": 0 } },
       );
-      throw createHttpError(502, "Failed to send verification email. Please try again.");
+      console.warn("[auth] Password reset email delivery failed.");
     }
 
     res.status(200).json({ success: true, message: GENERIC_OTP_MESSAGE });
