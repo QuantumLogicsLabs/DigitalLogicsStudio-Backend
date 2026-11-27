@@ -26,6 +26,8 @@ async function databaseGuard(req, res, next) {
     return next(createHttpError(503, "Database or server configuration unavailable."));
   }
 }
+app.locals.databaseGuard = databaseGuard;
+function handler(req, res) { return app(req, res); }
 if (require.main === module && !process.env.VERCEL) {
   (async () => {
     validateEnvironment();
