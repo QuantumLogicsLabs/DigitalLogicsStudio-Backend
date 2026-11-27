@@ -210,10 +210,14 @@ async function logoutUser(req, res, next) {
   } catch (error) { return next(error); }
 }
 
-  res.status(200).json({
-    success: true,
-    message: "Logged out successfully.",
-  });
+async function logoutAll(req, res, next) {
+  try {
+    const version = req.authSessionVersion;
+    const filter = { _id: req.user._id, ...(version === 0 ? { $or: [{ sessionVersion: 0 }, { sessionVersion: { $exists: false } }] } : { sessionVersion: version }) };
+    await User.updateOne(filter, { $inc: { sessionVersion: 1 } });
+    clearAuthCookie(res);
+    return res.json({ success: true, message: "All sessions signed out." });
+  } catch (error) { return next(error); }
 }
 
 async function getCurrentUser(req, res, next) {
