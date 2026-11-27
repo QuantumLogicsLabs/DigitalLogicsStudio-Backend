@@ -19,6 +19,9 @@ const emailQueueSchema = new mongoose.Schema(
     // Retry isn't due until this time — lets us do exponential backoff
     // without a separate scheduler table.
     nextAttemptAt: { type: Date, default: Date.now },
+    leaseToken: { type: String, default: null },
+    leaseUntil: { type: Date, default: null },
+    dedupeKey: { type: String },
     lastError: { type: String, default: null },
     sentAt: { type: Date, default: null },
 
