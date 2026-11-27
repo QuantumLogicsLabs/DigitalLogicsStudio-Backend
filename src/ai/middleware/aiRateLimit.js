@@ -3,7 +3,7 @@ const { createRateLimiter } = require("../../middleware/rateLimiter");
 const WINDOW_MS = Number(process.env.AI_RATE_LIMIT_WINDOW_MS ?? 60000);
 const MAX_REQUESTS = Number(process.env.AI_RATE_LIMIT_MAX ?? 20);
 
-const aiChatRateLimiter = rateLimit({
+const aiChatRateLimiter = createRateLimiter("ai", {
   windowMs: WINDOW_MS,
   max: MAX_REQUESTS,
   standardHeaders: true,
