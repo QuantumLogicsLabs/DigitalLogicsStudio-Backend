@@ -33,8 +33,22 @@ if (require.main === module && !process.env.VERCEL) {
     validateEnvironment();
     await ensureDatabase();
     const port = Number(process.env.PORT || 5000);
-    app.listen(port, () => console.log(`Server running on port ${port}`));
-    startLocalScheduler();
+    const server = app.listen(port, () => console.log(`Server running on port ${port}`));
+    const stopScheduler = startLocalScheduler();
+    let stopping = false;
+    async function shutdown() {
+      if (stopping) return;
+      stopping = true;
+      stopScheduler();
+      const deadline = setTimeout(() => process.exit(1), 10000);
+      deadline.unref();
+      server.close(async () => {
+        try { await mongoose.disconnect(); clearTimeout(deadline); }
+        catch { process.exitCode = 1; }
+      });
+    }
+    process.once("SIGTERM", shutdown);
+    process.once("SIGINT", shutdown);
   })().catch(error => {
     console.error("Failed to start server:", error.message);
     process.exitCode = 1;
