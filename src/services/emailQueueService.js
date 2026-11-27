@@ -30,21 +30,30 @@ async function attemptSend(doc) {
 
 /** Attempt to send a single queued email and persist the resulting state. */
 async function processQueueItem(doc) {
-  doc.attempts += 1;
-  doc.lastAttemptAt = new Date();
-
-  try {
-    await attemptSend(doc);
-    doc.status = "sent";
-    doc.sentAt = new Date();
-    doc.lastError = null;
-  } catch (err) {
-    doc.lastError = err.message;
-    if (doc.attempts >= doc.maxAttempts) {
-      doc.status = "failed";
-    } else {
-      const delayMin = BACKOFF_MINUTES[Math.min(doc.attempts - 1, BACKOFF_MINUTES.length - 1)];
-      doc.nextAttemptAt = new Date(Date.now() + delayMin * 60 * 1000);
+  const now = new Date();
+  const leaseToken = randomUUID();
+  const claimed = await EmailQueue.findOneAndUpdate({
+    _id: doc._id, status: "pending", nextAttemptAt: { $lte: now },
+    $or: [{ leaseUntil: null }, { leaseUntil: { $lte: now } }],
+  }, { $set: { leaseToken, leaseUntil: new Date(now.getTime() + 300000), lastAttemptAt: now } }, { new: true });
+  if (!claimed) return null;
+  const result = { leaseToken: null, leaseUntil: null };
+  if (claimed.userId && !await User.exists({ _id: claimed.userId, "notifications.optedOut": { $ne: true } })) {
+    result.status = "cancelled";
+  } else if (claimed.attempts >= claimed.maxAttempts) {
+    result.status = "failed";
+  } else {
+    // Persist the attempt before sending, so worker crashes cannot reset the retry budget.
+    const reserved = await EmailQueue.updateOne({ _id: claimed._id, leaseToken }, { $inc: { attempts: 1 } });
+    if (!reserved.matchedCount) return null;
+    const attempts = claimed.attempts + 1;
+    try {
+      await attemptSend(claimed);
+      Object.assign(result, { status: "sent", sentAt: new Date(), lastError: null });
+    } catch (err) {
+      result.lastError = String(err.message || "Delivery failed").slice(0, 500);
+      if (attempts >= claimed.maxAttempts) result.status = "failed";
+      else result.nextAttemptAt = new Date(Date.now() + BACKOFF_MINUTES[Math.min(attempts - 1, BACKOFF_MINUTES.length - 1)] * 60000);
     }
   }
 
