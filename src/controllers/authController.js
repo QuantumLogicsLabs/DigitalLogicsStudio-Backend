@@ -196,8 +196,19 @@ async function loginUser(req, res, next) {
   }
 }
 
-function logoutUser(req, res) {
-  clearAuthCookie(res);
+async function logoutUser(req, res, next) {
+  const token = req.cookies?.token;
+  let decoded;
+  if (token) {
+    try { decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] }); }
+    catch { /* Invalid or expired cookies can simply be cleared. */ }
+  }
+  try {
+    if (decoded) await revokeToken(token, decoded);
+    clearAuthCookie(res);
+    return res.status(200).json({ success: true, message: "Logged out successfully." });
+  } catch (error) { return next(error); }
+}
 
   res.status(200).json({
     success: true,
