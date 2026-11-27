@@ -106,3 +106,6 @@ See [UPGRADE_NOTES.md](UPGRADE_NOTES.md) for changes and verification. Run `npm 
 ## Latest upgrade
 
 See [V1.2_UPGRADE.md](V1.2_UPGRADE.md) for changes, deployment and limitations.
+
+## V1.3 operational upgrade
+See [V1.3 upgrade guide](V1.3_UPGRADE.md) for environment validation, Docker Compose, structured logging, CI and verification limitations. Node.js 22.12+ is required.
