@@ -1,0 +1,11 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {verifyCircuit} = require('../src/utils/circuitVerifier');
+const {buildDailyXp} = require('../src/services/xpService');
+const problem = {inputs:['A','B'],outputs:['Y'],truthTable:[{A:0,B:0,Y:0},{A:0,B:1,Y:1},{A:1,B:0,Y:1},{A:1,B:1,Y:0}]};
+const circuit = {gates:[{id:'x',type:'XOR',inputs:['input:A','input:B']}],outputs:{Y:'gate:x'}};
+test('evaluates all XOR rows',()=>assert.deepEqual(verifyCircuit(problem,circuit),{correct:true,passed:4,total:4}));
+test('rejects incorrect function',()=>assert.equal(verifyCircuit(problem,{...circuit,gates:[{...circuit.gates[0],type:'AND'}]}).correct,false));
+test('rejects cycles and missing sources',()=>{for(const ref of ['gate:x','gate:missing']) assert.throws(()=>verifyCircuit(problem,{...circuit,gates:[{...circuit.gates[0],inputs:[ref,'input:B']}]}));});
+test('rejects malformed output and duplicate gates',()=>{assert.throws(()=>verifyCircuit(problem,{...circuit,outputs:{Z:'gate:x'}}));assert.throws(()=>verifyCircuit(problem,{...circuit,gates:[...circuit.gates,...circuit.gates]}));});
+test('verified-only XP ignores unverified solves but preserves attempts',()=>{const entry={firstAttemptAt:'2026-01-01',firstSolvedAt:'2026-01-01',verifiedSolvedAt:'2026-01-02'}; assert.equal(buildDailyXp([entry],{verifiedOnly:true})[1].xp,100);assert.equal(buildDailyXp([{...entry,verifiedSolvedAt:null}],{verifiedOnly:true})[0].xp,30);});
