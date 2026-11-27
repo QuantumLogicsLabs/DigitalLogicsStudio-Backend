@@ -105,7 +105,7 @@ async function getXpLedger(req, res, next) {
 
     const accounts = users.map((user) => {
       const problems = problemsByUserId.get(String(user._id)) || [];
-      const allDays = buildDailyXp(problems, { offsetMinutes: tzOffsetMinutes });
+      const allDays = buildDailyXp(problems, { offsetMinutes: tzOffsetMinutes, verifiedOnly: process.env.COMMUNITY_VERIFIED_SOLVES_ONLY === "true" });
 
       return {
         email: user.email,
