@@ -22,7 +22,7 @@ async function protect(req, res, next) {
 
   let decoded;
   try {
-    decoded = jwt.verify(token, process.env.JWT_SECRET);
+    decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
   } catch {
     return next(createHttpError(401, "Session is invalid or has expired."));
   }
