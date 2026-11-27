@@ -22,6 +22,7 @@ const PROBLEM_XP_FIELDS = [
   "solvedAt",
   "firstAttemptAt",
   "firstSolvedAt",
+  "verifiedSolvedAt",
 ]
   .map((field) => `problemProgress.${field}`)
   .join(" ");
