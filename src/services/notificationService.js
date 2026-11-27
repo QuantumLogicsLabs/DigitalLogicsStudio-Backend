@@ -187,6 +187,7 @@ async function runWeeklyDigest() {
         userId: user._id,
         recipient: user.email,
         type: "weekly_digest",
+        dedupeKey: `${user._id}:digest:${user.notifications.lastDigestSentAt?.toISOString() || "first"}`,
         subject,
         html,
         text,
