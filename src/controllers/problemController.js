@@ -47,7 +47,7 @@ function readProblemPayload(body = {}) {
     outputs = [],
   } = body;
 
-  if (!title || !String(title).trim()) {
+  if (typeof title !== "string" || !title.trim()) {
     throw createHttpError(400, "Title is required.");
   }
   if (!["Easy", "Medium", "Hard"].includes(difficulty)) {
