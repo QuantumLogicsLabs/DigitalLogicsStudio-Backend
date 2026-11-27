@@ -53,5 +53,8 @@
   "bugs": {
     "url": "https://github.com/QuantumLogicsLabs/DigitalLogicsStudio-Backend/issues"
   },
-  "homepage": "https://github.com/QuantumLogicsLabs/DigitalLogicsStudio-Backend#readme"
+  "homepage": "https://github.com/QuantumLogicsLabs/DigitalLogicsStudio-Backend#readme",
+  "engines": {
+    "node": ">=22.12.0"
+  }
 }
