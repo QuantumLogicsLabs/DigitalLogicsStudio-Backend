@@ -5,10 +5,7 @@ const mongoose = require("mongoose");
 const { startLocalScheduler } = require("./src/services/scheduler");
 const { createHttpError } = require("./src/utils/httpError");
 
-function validateEnvironment() {
-  const missing = ["MONGO_URI", "JWT_SECRET"].filter(key => !process.env[key]);
-  if (missing.length) throw new Error(`Missing environment variables: ${missing.join(", ")}`);
-}
+const { validateEnvironment } = require("./src/config/environment");
 let connecting;
 async function ensureDatabase() {
   if (mongoose.connection.readyState === 1) return;
