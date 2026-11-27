@@ -74,7 +74,7 @@ async function processQueueItem(doc) {
  */
 async function enqueueAndSend(payload) {
   const doc = await enqueueEmail(payload);
-  return processQueueItem(doc);
+  return (await processQueueItem(doc)) || doc;
 }
 
 /** Batch-process anything pending and due — used by the retry worker/cron. */
