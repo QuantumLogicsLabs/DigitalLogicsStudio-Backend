@@ -4,6 +4,7 @@ const CustomComponent = require("../models/CustomComponent");
 const MAX_PORTS = 16;
 
 function readComponentPayload(body = {}, isUpdate = false) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) throw createHttpError(400, "Component must be an object.");
   const { 
     name, 
     description, 
