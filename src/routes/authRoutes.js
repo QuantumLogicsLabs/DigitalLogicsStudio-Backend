@@ -28,7 +28,7 @@ const otpRequestLimiter = createRateLimiter("otp-request", {
   },
 });
 
-const otpVerifyLimiter = rateLimit({
+const otpVerifyLimiter = createRateLimiter("otp-verify", {
   windowMs: 15 * 60 * 1000,
   max: 15,
   standardHeaders: true,
