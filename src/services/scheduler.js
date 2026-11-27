@@ -3,26 +3,28 @@ const { processPendingEmails } = require("./emailQueueService");
 const { runInactivityCheck, runWeeklyDigest } = require("./notificationService");
 
 function startLocalScheduler() {
-  setInterval(() => {
-    if (mongoose.connection.readyState !== 1) return;
-    processPendingEmails(20).catch((err) =>
-      console.error("[scheduler] processPendingEmails error:", err.message),
-    );
-  }, 60 * 1000);
-
-  // Digest + inactivity checks are idempotent per-user, so hourly polling is
-  // safe — it just means a due email goes out within an hour of becoming due
-  // rather than at an exact instant.
-  setInterval(() => {
-    runInactivityCheck().catch((err) =>
-      console.error("[scheduler] runInactivityCheck error:", err.message),
-    );
-    runWeeklyDigest().catch((err) =>
-      console.error("[scheduler] runWeeklyDigest error:", err.message),
-    );
-  }, 60 * 60 * 1000);
-
-  console.log("[scheduler] Local email scheduler started (queue retry: 1m, digest/inactivity: 1h).");
+  let stopped = false;
+  function schedule(label, delay, job) {
+    let busy = false;
+    const timer = setInterval(async () => {
+      if (stopped || busy || mongoose.connection.readyState !== 1) return;
+      busy = true;
+      try { await job(); }
+      catch (err) { console.error(`[scheduler] ${label}: ${err.name || "Error"}`); }
+      finally { busy = false; }
+    }, delay);
+    timer.unref();
+    return timer;
+  }
+  const timers = [
+    schedule("queue", 60000, () => processPendingEmails(20)),
+    schedule("notifications", 3600000, async () => {
+      await Promise.allSettled([runInactivityCheck(), runWeeklyDigest()]).then(results => {
+        for (const result of results) if (result.status === "rejected") console.error("[scheduler] Notification job failed.");
+      });
+    }),
+  ];
+  return () => { stopped = true; timers.forEach(clearInterval); };
 }
 
 module.exports = { startLocalScheduler };
