@@ -363,7 +363,7 @@ router.patch("/profile", protect, updateProfile);
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.post("/change-password", protect, changePassword);
+router.post("/change-password", protect, sessionWriteLimiter, changePassword);
 
 /**
  * @swagger
