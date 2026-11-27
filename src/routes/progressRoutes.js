@@ -24,6 +24,12 @@ const router = express.Router();
 // (Other routers, like auth and AI chat, don't load loadUserProgress at
 // all, so they never pay for this extra query.)
 router.use(protect);
+const progressWriteLimiter = require("../middleware/rateLimiter").createRateLimiter("progress-write", {
+  windowMs: 60000, max: 120, standardHeaders: true, legacyHeaders: false,
+  keyGenerator: req => String(req.user._id),
+  message: { success: false, message: "Too many progress updates. Please try again shortly." },
+});
+router.use((req, res, next) => req.method === "POST" ? progressWriteLimiter(req, res, next) : next());
 router.use(loadUserProgress);
 
 /**
