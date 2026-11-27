@@ -431,6 +431,7 @@ async function toggleSubtopic(req, res, next) {
         if (isCompleted) {
           equivalentIds.forEach((id) => completed.delete(id));
         } else {
+          if (completed.size >= MAX_SUBTOPICS) throw createHttpError(400, "Too many completed subtopics.");
           completed.add(subtopicId);
           readDays.push({ subtopicId, dateKey });
         }
