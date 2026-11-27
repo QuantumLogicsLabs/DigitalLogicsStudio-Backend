@@ -276,8 +276,8 @@ async function uncompleteProblem(req, res, next) {
     await updateProgress(
       req,
       (progress) => {
-        const entry = progress.getProblemProgress(problemId);
-        if (entry.status === "solved") {
+        const entry = progress.problemProgress.find(p => p.problemId === problemId);
+        if (entry?.status === "solved") {
           // Keep the first-solve date before solvedAt is cleared, so a problem
           // solved before firstSolvedAt existed can't earn its XP a second time.
           entry.firstSolvedAt = firstSolvedAtOf(entry);
