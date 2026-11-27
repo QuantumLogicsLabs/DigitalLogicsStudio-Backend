@@ -169,6 +169,7 @@ app.use("/api/community", communityRoutes);
 app.use("/api/trainer-board", circuitRoutes);
 app.use("/api/custom-components", customComponentRoutes);
 app.use("/api/problems", problemRoutes);
+app.use("/api/admin", require("./routes/adminRoutes"));
 
 
 // ─── Error handlers ──────────────────────────────────────────────────────────
