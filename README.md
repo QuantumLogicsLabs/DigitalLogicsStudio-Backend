@@ -98,3 +98,7 @@ mongodb://127.0.0.1:27017/digital-logics-studio
 
 ## Corrected export
 See [FIXES_AND_SETUP.md](FIXES_AND_SETUP.md) for changes, local setup, testing limits, and the missing seed catalog notice.
+
+## Upgrade 1.1.0
+
+See [UPGRADE_NOTES.md](UPGRADE_NOTES.md) for changes and verification. Run `npm run check` and `npm run test:unit` for local checks.
