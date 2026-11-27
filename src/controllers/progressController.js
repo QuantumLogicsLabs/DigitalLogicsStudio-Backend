@@ -231,6 +231,7 @@ async function completeProblem(req, res, next) {
         // Stamped once: a later un-mark clears solvedAt, but the XP for solving
         // this problem stays on the day it was first solved (services/xpService.js).
         entry.firstSolvedAt = firstSolvedAtOf(entry);
+        if (verified && !entry.verifiedSolvedAt) entry.verifiedSolvedAt = new Date();
         entry.lastAttemptAt = new Date();
 
         if (!wasSolved) {
