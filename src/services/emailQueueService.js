@@ -79,6 +79,7 @@ async function enqueueAndSend(payload) {
 
 /** Batch-process anything pending and due — used by the retry worker/cron. */
 async function processPendingEmails(batchSize = 20) {
+  const now = new Date();
   const due = await EmailQueue.find({
     status: "pending",
     nextAttemptAt: { $lte: new Date() },
