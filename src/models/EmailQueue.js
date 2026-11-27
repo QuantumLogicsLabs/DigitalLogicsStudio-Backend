@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 
 const EMAIL_TYPES = ["welcome", "milestone", "weekly_digest", "inactivity_reminder"];
-const STATUSES = ["pending", "sent", "failed"];
+const STATUSES = ["pending", "sent", "failed", "cancelled"];
 
 const emailQueueSchema = new mongoose.Schema(
   {
