@@ -103,6 +103,7 @@ app.use("/api/auth/profile", express.json({ limit: "8mb" }));
 for (const route of ["/api/boolforge-projects", "/api/trainer-board/circuits", "/api/custom-components", "/api/problems"]) {
   app.use(route, express.json({ limit: "512kb" }));
 }
+app.use("/api/progress/problems", express.json({ limit: "128kb" }));
 app.use("/api/ai", express.json({ limit: "256kb" }));
 app.use(express.json({ limit: "10kb" }));
 app.use(express.urlencoded({ extended: true, limit: "10kb" }));
