@@ -56,9 +56,7 @@ async function processQueueItem(doc) {
       else result.nextAttemptAt = new Date(Date.now() + BACKOFF_MINUTES[Math.min(attempts - 1, BACKOFF_MINUTES.length - 1)] * 60000);
     }
   }
-
-  await doc.save();
-  return doc;
+  return EmailQueue.findOneAndUpdate({ _id: claimed._id, leaseToken }, { $set: result }, { new: true });
 }
 
 /**
