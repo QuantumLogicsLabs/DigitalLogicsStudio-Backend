@@ -15,6 +15,8 @@ function readComponentPayload(body = {}, isUpdate = false) {
   } = body;
 
   const payload = {};
+  if (name !== undefined && typeof name !== "string") throw createHttpError(400, "name must be a string.");
+  if (description !== undefined && typeof description !== "string") throw createHttpError(400, "description must be a string.");
 
   // Handle Name
   if (name !== undefined) {
