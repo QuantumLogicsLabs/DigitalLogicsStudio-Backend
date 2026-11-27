@@ -25,7 +25,6 @@ async function databaseGuard(req, res, next) {
   } catch {
     return next(createHttpError(503, "Database or server configuration unavailable."));
   }
-  return app(req, res);
 }
 if (require.main === module && !process.env.VERCEL) {
   (async () => {
