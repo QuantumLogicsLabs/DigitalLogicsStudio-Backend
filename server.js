@@ -21,8 +21,9 @@ async function databaseGuard(req, res, next) {
   try {
     validateEnvironment();
     await ensureDatabase();
-  } catch (error) {
-    return errorHandler(createHttpError(503, "Database or server configuration unavailable."), req, res, () => {});
+    return next();
+  } catch {
+    return next(createHttpError(503, "Database or server configuration unavailable."));
   }
   return app(req, res);
 }
