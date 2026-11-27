@@ -88,6 +88,43 @@ app.use(cors(corsOptions));
 // cross-origin requests in production.
 app.options("*", cors(corsOptions));
 
+// ─── Body parsers ────────────────────────────────────────────────────────────
+// NEW: PATCH /api/auth/profile accepts a base64 avatar image, which blows
+// past the default 10kb limit (a 5MB photo — the frontend's own cap — is
+// ~6.7MB once base64-encoded). Rather than raising the limit for the whole
+// API, we mount a path-scoped parser with a larger limit *before* the
+// general one. body-parser skips re-parsing a request whose body has
+// already been read (`req._body`), so this only affects this one route —
+// every other route still gets the strict 10kb ceiling from SECURITY.md.
+app.use("/api/auth/profile", express.json({ limit: "8mb" }));
+
+// Circuit graphs and AI histories can exceed the general small-body limit.
+for (const route of ["/api/boolforge-projects", "/api/trainer-board/circuits", "/api/custom-components", "/api/problems"]) {
+  app.use(route, express.json({ limit: "512kb" }));
+}
+app.use("/api/ai", express.json({ limit: "256kb" }));
+app.use(express.json({ limit: "10kb" }));
+app.use(express.urlencoded({ extended: true, limit: "10kb" }));
+app.use(cookieParser());
+app.use(
+  compression({
+    threshold: 0,
+  }),
+);
+
+app.use((req, res, next) => {
+  res.setHeader("X-Robots-Tag", "noindex, nofollow");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  next();
+});
+
+app.use((req, res, next) => {
+  const guard = app.locals.databaseGuard;
+  return guard ? guard(req, res, next) : next();
+});
+
 // Mount protected API routes after CORS so browser preflight requests are
 // answered before authentication middleware runs.
 app.use("/api/boolforge-projects", savedProjectRoutes);
