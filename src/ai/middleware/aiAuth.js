@@ -23,6 +23,7 @@ async function requireAiAuth(req, res, next) {
   }
   if (!mongoose.isObjectIdOrHexString(decoded?.userId)) return res.status(401).json({ error: "Invalid authentication token." });
   try {
+    if (await isRevoked(token)) return res.status(401).json({ error: "Session has been signed out." });
     const user = await User.findById(decoded.userId).select("_id name role sessionVersion");
     if (!user || (decoded.sv || 0) !== (user.sessionVersion || 0)) {
       return res.status(401).json({ error: "Session is no longer valid. Please log in again." });
