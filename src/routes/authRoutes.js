@@ -409,7 +409,7 @@ router.post("/change-password", protect, sessionWriteLimiter, changePassword);
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.delete("/account", protect, deleteAccount);
+router.delete("/account", protect, sessionWriteLimiter, deleteAccount);
 
 /**
  * @swagger
