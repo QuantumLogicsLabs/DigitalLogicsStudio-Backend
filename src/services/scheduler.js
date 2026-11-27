@@ -26,5 +26,4 @@ function startLocalScheduler() {
   ];
   return () => { stopped = true; timers.forEach(clearInterval); };
 }
-
 module.exports = { startLocalScheduler };
