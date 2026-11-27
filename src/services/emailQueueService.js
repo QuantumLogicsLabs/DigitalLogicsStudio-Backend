@@ -6,8 +6,15 @@ const { getTransporter } = require("../utils/email");
 // Delay (minutes) before retry #2, #3, #4... last value repeats after that.
 const BACKOFF_MINUTES = [1, 5, 15];
 
-async function enqueueEmail({ userId = null, recipient, type, subject, html, text = "", meta = {} }) {
-  return EmailQueue.create({ userId, recipient, type, subject, html, text, meta });
+async function enqueueEmail({ userId = null, recipient, type, subject, html, text = "", meta = {}, dedupeKey }) {
+  try {
+    return await EmailQueue.create({ userId, recipient, type, subject, html, text, meta, ...(dedupeKey ? { dedupeKey } : {}) });
+  } catch (error) {
+    if (error.code !== 11000 || !dedupeKey) throw error;
+    const existing = await EmailQueue.findOne({ dedupeKey });
+    if (!existing) throw error;
+    return existing;
+  }
 }
 
 async function attemptSend(doc) {
