@@ -31,7 +31,7 @@ function resolveDateKey(body = {}) {
   const { dateKey } = body;
   if (typeof dateKey === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
     const drift = Math.abs(Date.parse(dateKey) - Date.parse(toDateKey()));
-    if (drift <= DAY_MS) return dateKey;
+    if (drift <= DAY_MS && new Date(dateKey).toISOString().slice(0, 10) === dateKey) return dateKey;
   }
   return toDateKey();
 }
