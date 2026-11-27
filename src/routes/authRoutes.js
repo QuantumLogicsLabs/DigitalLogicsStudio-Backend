@@ -218,6 +218,11 @@ router.post("/login", loginIpLimiter, loginLimiter, loginUser);
  *             schema:
  *               $ref: '#/components/schemas/SuccessResponse'
  */
+const sessionWriteLimiter = createRateLimiter("session-write", {
+  windowMs: 15 * 60 * 1000, max: 20, standardHeaders: true, legacyHeaders: false,
+  keyGenerator: req => String(req.user._id),
+  message: { success: false, message: "Too many sensitive account requests. Try again later." },
+});
 router.post("/logout", logoutUser);
 
 /**
