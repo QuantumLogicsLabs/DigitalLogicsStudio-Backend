@@ -116,3 +116,7 @@ See [V1.4 upgrade notes](V1.4_UPGRADE.md) for administrator APIs, audit records,
 
 ## V1.5.0
 See [V1.5 upgrade notes](V1.5_UPGRADE.md) for optional server-side circuit verification and XP policy changes.
+
+### V1.6.0
+
+See [V1.6 upgrade notes](V1.6_UPGRADE.md) for optional shared MongoDB rate limits, new login/progress abuse controls and deployment requirements.
