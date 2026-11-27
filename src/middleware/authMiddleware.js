@@ -1,5 +1,6 @@
 const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
+const { isRevoked } = require("../services/sessionService");
 const User = require("../models/User");
 const { createHttpError } = require("../utils/httpError");
 
