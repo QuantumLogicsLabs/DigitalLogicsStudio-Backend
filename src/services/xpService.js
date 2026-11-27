@@ -75,7 +75,7 @@ function buildDailyXp(problemProgress = [], { offsetMinutes = 0, since = null, v
 
   for (const entry of problemProgress || []) {
     credit(firstAttemptAtOf(entry), "attempted", XP_PER_ATTEMPTED_PROBLEM);
-    credit(firstSolvedAtOf(entry), "solved", XP_PER_SOLVED_PROBLEM);
+    credit(verifiedOnly ? entry.verifiedSolvedAt : firstSolvedAtOf(entry), "solved", XP_PER_SOLVED_PROBLEM);
   }
 
   return [...byDay.values()].sort((a, b) => a.date.localeCompare(b.date));
