@@ -1,3 +1,5 @@
+const jwt = require("jsonwebtoken");
+const { revokeToken } = require("../services/sessionService");
 const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const User = require("../models/User");
