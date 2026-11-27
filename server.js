@@ -15,8 +15,9 @@ async function ensureDatabase() {
   if (!connecting) connecting = connectDB().finally(() => { connecting = null; });
   await connecting;
 }
-async function handler(req, res) {
-  if (req.method === "OPTIONS") return app(req, res);
+async function databaseGuard(req, res, next) {
+  if (req.method === "GET" && ["/", "/api/health", "/api/docs.json"].includes(req.path)) return next();
+  if (req.path.startsWith("/api/docs/")) return next();
   try {
     validateEnvironment();
     await ensureDatabase();
