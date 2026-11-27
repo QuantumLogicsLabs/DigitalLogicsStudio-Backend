@@ -35,6 +35,8 @@ const emailQueueSchema = new mongoose.Schema(
 // Used by the worker to find due work efficiently.
 emailQueueSchema.index({ status: 1, nextAttemptAt: 1 });
 
+emailQueueSchema.index({ dedupeKey: 1 }, { unique: true, sparse: true });
+
 const EmailQueue = mongoose.model("EmailQueue", emailQueueSchema);
 EmailQueue.EMAIL_TYPES = EMAIL_TYPES;
 EmailQueue.STATUSES = STATUSES;
