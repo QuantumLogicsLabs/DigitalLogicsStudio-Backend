@@ -17,7 +17,7 @@ const { protect } = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
-const otpRequestLimiter = rateLimit({
+const otpRequestLimiter = createRateLimiter("otp-request", {
   windowMs: 15 * 60 * 1000,
   max: 5,
   standardHeaders: true,
