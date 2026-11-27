@@ -69,7 +69,7 @@ const loginIpLimiter = createRateLimiter("login-ip", {
 });
 
 // Bulk account creation from one address.
-const registerLimiter = rateLimit({
+const registerLimiter = createRateLimiter("register", {
   windowMs: 60 * 60 * 1000,
   max: Number(process.env.REGISTER_RATE_LIMIT_MAX) || 20,
   standardHeaders: true,
