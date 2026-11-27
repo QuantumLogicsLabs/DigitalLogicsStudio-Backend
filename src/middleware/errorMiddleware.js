@@ -3,7 +3,7 @@ const { createHttpError } = require("../utils/httpError");
 const GENERIC_SERVER_ERROR = "Something went wrong. Please try again.";
 
 function notFound(req, res, next) {
-  next(createHttpError(404, `Route not found: ${req.originalUrl}`));
+  next(createHttpError(404, `Route not found: ${req.path}`));
 }
 
 /**
