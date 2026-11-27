@@ -112,12 +112,10 @@ test("password reset: OTP, attempt cap that parallel guesses cannot bypass, and 
   assert.equal((await anon.post("/api/auth/forgot-password", { email: credentials.email })).status, 200);
   const verified = await anon.post("/api/auth/verify-reset-otp", { email: credentials.email, otp: sentOtps.at(-1).otp });
   assert.equal(verified.status, 200);
-  const reset = await anon.post("/api/auth/reset-password", {
-    email: credentials.email,
-    resetToken: verified.body.resetToken,
-    password: "after-reset-pass",
-  });
-  assert.equal(reset.status, 200);
+  const resets = await Promise.all(["after-reset-pass", "other-reset-pass"].map(password => anon.post("/api/auth/reset-password", {
+    email: credentials.email, resetToken: verified.body.resetToken, password,
+  })));
+  assert.deepEqual(resets.map(r => r.status).sort(), [200, 400]);
 
   assert.equal((await client.get("/api/auth/me")).status, 401, "sessions from before the reset are revoked");
   const reuse = await anon.post("/api/auth/reset-password", {
