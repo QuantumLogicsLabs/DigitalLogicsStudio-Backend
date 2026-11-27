@@ -44,6 +44,7 @@ async function sendWelcomeNotification(user) {
       userId: user._id,
       recipient: user.email,
       type: "welcome",
+      dedupeKey: `${user._id}:welcome`,
       subject,
       html,
       text,
