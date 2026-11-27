@@ -200,7 +200,7 @@ router.post("/register", registerLimiter, registerUser);
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.post("/login", loginLimiter, loginUser);
+router.post("/login", loginIpLimiter, loginLimiter, loginUser);
 
 /**
  * @swagger
