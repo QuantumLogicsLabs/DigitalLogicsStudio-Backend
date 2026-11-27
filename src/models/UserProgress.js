@@ -25,6 +25,7 @@ const problemProgressSchema = new mongoose.Schema(
         // and can't be re-earned by toggling — see services/xpService.js.
         firstAttemptAt: { type: Date, default: null },
         firstSolvedAt: { type: Date, default: null },
+        verifiedSolvedAt: { type: Date, default: null },
     },
     { _id: false },
 );
