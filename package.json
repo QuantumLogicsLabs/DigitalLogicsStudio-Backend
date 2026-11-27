@@ -7,7 +7,9 @@
     "dev": "nodemon server.js",
     "start": "node server.js",
     "test": "node --test --test-concurrency=1",
-    "seed:problems": "node scripts/seedProblems.js"
+    "seed:problems": "node scripts/seedProblems.js",
+    "check": "node scripts/checkSource.js",
+    "test:unit": "node --test test/upgrade.unit.test.js"
   },
   "config": {
     "mongodbMemoryServer": {
