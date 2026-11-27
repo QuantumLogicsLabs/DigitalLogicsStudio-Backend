@@ -224,6 +224,7 @@ const sessionWriteLimiter = createRateLimiter("session-write", {
   message: { success: false, message: "Too many sensitive account requests. Try again later." },
 });
 router.post("/logout", logoutUser);
+router.post("/logout-all", protect, sessionWriteLimiter, logoutAll);
 
 /**
  * @swagger
