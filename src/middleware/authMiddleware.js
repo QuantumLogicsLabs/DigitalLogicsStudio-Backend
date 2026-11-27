@@ -42,6 +42,7 @@ async function protect(req, res, next) {
     }
 
     req.user = user;
+    req.authSessionVersion = decoded.sv || 0;
     next();
   } catch (error) {
     // A database problem is a server error, not a reason to sign the user out.
