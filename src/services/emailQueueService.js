@@ -92,7 +92,10 @@ async function processPendingEmails(batchSize = 20) {
 
   for (const doc of due) {
     const updated = await processQueueItem(doc);
-    if (updated.status === "sent") results.sent += 1;
+    if (!updated) continue;
+    results.processed += 1;
+    if (updated.status === "cancelled") results.cancelled += 1;
+    else if (updated.status === "sent") results.sent += 1;
     else if (updated.status === "failed") results.failed += 1;
     else results.stillPending += 1;
   }
