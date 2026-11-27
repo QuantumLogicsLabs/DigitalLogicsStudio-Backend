@@ -35,7 +35,7 @@ function classify(error, res) {
     return { status: 409, message: "A record with these details already exists." };
   }
 
-  const fallback = res.statusCode && res.statusCode !== 200 ? res.statusCode : 500;
+  const fallback = res.statusCode >= 400 && res.statusCode <= 599 ? res.statusCode : 500;
   return { status: fallback, message: error.message };
 }
 
