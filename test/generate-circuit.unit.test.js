@@ -41,6 +41,12 @@ test("generate-circuit forwards to CircuitMind and passes its answer on", async 
   await post({ prompt: "t", inputs: ["A"], outputs: ["Y"], truthTable: [{ A: 0, Y: 1 }] });
   assert.deepEqual(seen[1].body.truth_table, [{ A: 0, Y: 1 }]);
 
+  const logic = { inputs: ["A"], outputs: [{ name: "Y", expr: "A" }] };
+  reply = [200, { circuit_name: "Adder", gate_json: graph, logic }];
+  const changed = await post({ prompt: "add an enable", current: { title: "T", logic, extra: 1 } });
+  assert.deepEqual(seen[2].body.current, { title: "T", logic });
+  assert.deepEqual(changed.body.logic, logic);
+
   for (const [status, body, code, message] of [
     [422, { detail: "Too big" }, 422, /^Too big$/],
     [422, { detail: [{ msg: "x" }] }, 422, /isn't valid/],
