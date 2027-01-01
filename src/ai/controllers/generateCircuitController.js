@@ -16,7 +16,7 @@ const names = (list) => (Array.isArray(list) && list.length > 0 ? list : null);
  * only authenticates the user, forwards the request and passes the answer on.
  */
 async function handleGenerateCircuit(req, res) {
-  const { prompt, problem_title, problem_description, inputs, outputs, truthTable } = req.body || {};
+  const { prompt, problem_title, problem_description, inputs, outputs, truthTable, current } = req.body || {};
   const request = [prompt, problem_description, problem_title].find((t) => typeof t === "string" && t.trim())?.trim();
   const table = names(inputs) && names(outputs) && names(truthTable) ? { inputs, outputs, truth_table: truthTable } : null;
 
@@ -27,6 +27,10 @@ async function handleGenerateCircuit(req, res) {
     return res.status(400).json({ error: `Keep the description under ${MAX_PROMPT} characters.` });
   }
 
+  // With a current circuit, the prompt is a change to it ("add a reset").
+  const base = current && typeof current === "object" && !Array.isArray(current)
+    ? { current: { title: current.title, logic: current.logic } } : null;
+
   const headers = { "Content-Type": "application/json" };
   if (process.env.CIRCUITMIND_API_KEY) headers["X-API-Key"] = process.env.CIRCUITMIND_API_KEY;
 
@@ -36,7 +40,7 @@ async function handleGenerateCircuit(req, res) {
     const response = await fetch(`${circuitMindUrl()}/generate`, {
       method: "POST",
       headers,
-      body: JSON.stringify({ prompt: request || "Truth table circuit", digital_only: true, ...table }),
+      body: JSON.stringify({ prompt: request || "Truth table circuit", digital_only: true, ...table, ...base }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     status = response.status;
@@ -65,6 +69,7 @@ async function handleGenerateCircuit(req, res) {
     warning: data.warning || "",
     gates: graph.gates,
     wires: graph.wires,
+    logic: data.logic || null,
     source: data.source || "circuitmind-api",
   });
 }
