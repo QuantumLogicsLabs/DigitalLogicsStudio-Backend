@@ -137,8 +137,8 @@ controllers/routes because it has its own auth and rate-limiting model.
 - `controllers/chatController.js` — `POST /api/ai/chat` and `/chat/stream` (SSE).
 - `controllers/hintController.js` — `POST /api/ai/hint`, proxies to an external
   CircuitMind API with an internal Groq fallback.
-- `controllers/generateCircuitController.js` — `POST /api/ai/generate-circuit`, with a
-  three-tier fallback: external CircuitMind API → local truth-table synthesizer → Groq.
+- `controllers/generateCircuitController.js` — `POST /api/ai/generate-circuit`,
+  forwards to the CircuitMind API, which does all circuit generation.
 - `middleware/aiAuth.js` — accepts either an `Authorization: Bearer` JWT or the same
   auth cookie; allows unauthenticated local-dev requests only when `NODE_ENV !==
   "production"` and the request looks like it's from localhost.
