@@ -610,9 +610,10 @@ internal Groq-generated hint. Returns `{ reply, hint, source }`.
 ### `POST /api/ai/generate-circuit`
 
 Body: `{ prompt?, problem_title?, problem_description?, inputs?, outputs?, truthTable? }`.
-Three-tier fallback: external CircuitMind API → local truth-table synthesizer (if
-`inputs`/`outputs`/`truthTable` are all present) → Groq-generated gate JSON. Returns
-`{ status, circuit_name, gates, wires, source }`.
+Forwards to CircuitMind's `POST /generate` with `digital_only: true`; all generation happens
+there. Returns `{ status, circuit_name, description, warning, gates, wires, source }`.
+`warning` is set for AI-designed circuits. Errors: `400` empty or over 1000 characters,
+`422` not possible (the message says why), `429` busy, `503` CircuitMind or its AI unavailable.
 
 ## Internal Endpoints (`/api/internal`) — Ops Only, Not Frontend-Facing
 

@@ -96,7 +96,9 @@ async function handleGetHint(req, res) {
 
     const completion = await groqClient.chat.completions.create({
       model: GROQ_DEFAULTS.model,
-      max_tokens: 250,
+      // Reasoning models spend part of this budget thinking before they reply.
+      max_tokens: 1024,
+      ...(GROQ_DEFAULTS.model.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}),
       temperature: 0.4,
       messages: [
         { role: "system", content: hintSystemPrompt },
@@ -104,9 +106,11 @@ async function handleGetHint(req, res) {
       ],
     });
 
-    const reply = completion?.choices?.[0]?.message?.content?.trim();
+    const reply =
+      completion?.choices?.[0]?.message?.content?.trim() ||
+      "Check your gate types and ensure all inputs and outputs are properly wired.";
     return res.status(200).json({
-      reply: reply || "Check your gate types and ensure all inputs and outputs are properly wired.",
+      reply,
       hint: reply,
       source: "groq-fallback",
     });
