@@ -88,7 +88,8 @@ router.post("/chat", requireAiAuth, aiChatRateLimiter, handleChat);
  *   post:
  *     summary: Stream a message response from the AI
  *     tags: [AI Chat]
- *     description: Same request as /api/ai/chat, but streams the reply as Server-Sent Events — `data: {"token": "..."}` chunks, then `data: {"done": true, "truncated": false}`, or `data: {"error": "..."}` on failure.
+ *     description: >-
+ *       Same request as /api/ai/chat, but streams the reply as Server-Sent Events — `data: {"token": "..."}` chunks, then `data: {"done": true, "truncated": false}`, or `data: {"error": "..."}` on failure.
  *     requestBody:
  *       required: true
  *       content:
